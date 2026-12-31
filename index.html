@@ -1,0 +1,3293 @@
+﻿‘’በስመ አብ ወወልድ ወመንፈስ ቅዱስ አሐዱ አምላክ አሜን!’’                                                                                                  ገብረ ኢየሱስ(Y.B)                 
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>የኢትዮጵያ ኦርቶዶክስ ተዋሕዶ ማኅበር አስተዳደር ስርዓት</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Ethiopic:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans Ethiopic"', 'Inter', 'sans-serif'],
+            ethiopic: ['"Noto Sans Ethiopic"', 'sans-serif']
+          },
+          colors: {
+            eotc: {
+              maroon: '#5A0F1A',
+              maroonDark: '#3A0810',
+              maroonLight: '#7A1927',
+              gold: '#C59B27',
+              goldLight: '#E7C86B',
+              ivory: '#FAF6EE',
+              parchment: '#F3ECE0',
+              slate: '#2D3134'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Noto Sans Ethiopic', 'Inter', sans-serif;
+      background-color: #FAF6EE;
+      color: #2D3134;
+      overflow-x: hidden;
+    }
+
+    /* Crosshair Row & Column Highlighting for Monthly Contributions */
+    .contrib-table tbody tr:hover td {
+      background-color: rgba(197, 155, 39, 0.16) !important;
+    }
+    .contrib-table td.col-hover,
+    .contrib-table th.col-hover {
+      background-color: rgba(90, 15, 26, 0.12) !important;
+    }
+    .contrib-table td.cell-hover {
+      background-color: rgba(197, 155, 39, 0.36) !important;
+      outline: 2px solid #5A0F1A;
+      outline-offset: -2px;
+    }
+
+    /* Welcome Fade Animation */
+    @keyframes welcomeFadeOut {
+      0% { opacity: 1; transform: scale(1); }
+      72% { opacity: 1; transform: scale(1.02); }
+      100% { opacity: 0; transform: scale(0.98); visibility: hidden; }
+    }
+    .welcome-animate {
+      animation: welcomeFadeOut 3.2s ease-in-out forwards;
+    }
+
+    /* Side Drawer Transition */
+    .drawer-panel {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #F3ECE0; }
+    ::-webkit-scrollbar-thumb { background: #C59B27; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #5A0F1A; }
+
+    /* Decorative EOTC Border */
+    .eotc-card {
+      background: #FFFFFF;
+      border: 1px solid rgba(197, 155, 39, 0.35);
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(58, 8, 16, 0.06);
+    }
+
+    /* Toast Animation */
+    .toast-enter {
+      animation: slideUpToast 0.25s ease-out forwards;
+    }
+    @keyframes slideUpToast {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* Read-only / Locked mode when Settings Active/Inactive is Inactive */
+    .system-locked .edit-gated {
+      opacity: 0.42 !important;
+      pointer-events: none !important;
+      cursor: not-allowed !important;
+    }
+    .inline-edit-input {
+      width: 100%;
+      padding: 4px 7px;
+      border: 1px solid #C59B27;
+      border-radius: 8px;
+      background: #FFFDF7;
+      font-size: 11px;
+      color: #2D3134;
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- =====================================================================
+       TOAST NOTIFICATION CONTAINER (NO alert() / confirm())
+       ===================================================================== -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[9999] flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- =====================================================================
+       1. LOGIN SCREEN
+       ===================================================================== -->
+  <section id="login-screen" class="min-h-screen flex flex-col justify-between transition-colors duration-300" style="background-color: #3A0810;">
+    <!-- Top Bar: Device Icons Left, Language Switcher Right -->
+    <div class="w-full px-4 sm:px-8 py-4 flex items-center justify-between">
+      <!-- Device Preview Icons Only -->
+      <div class="flex items-center gap-2 bg-black/25 backdrop-blur-sm px-3 py-1.5 rounded-full border border-eotc-gold/40">
+        <button type="button" onclick="setPreviewMode('desktop')" title="Desktop" class="device-btn p-1.5 rounded-full text-white/80 hover:text-eotc-goldLight transition">
+          <i class="fa-solid fa-desktop text-sm"></i>
+        </button>
+        <button type="button" onclick="setPreviewMode('tablet')" title="Tablet" class="device-btn p-1.5 rounded-full text-white/80 hover:text-eotc-goldLight transition">
+          <i class="fa-solid fa-tablet-screen-button text-sm"></i>
+        </button>
+        <button type="button" onclick="setPreviewMode('phone')" title="Phone" class="device-btn p-1.5 rounded-full text-white/80 hover:text-eotc-goldLight transition">
+          <i class="fa-solid fa-mobile-screen-button text-sm"></i>
+        </button>
+      </div>
+
+      <!-- Trilingual Switcher: E, አ, ግ -->
+      <div class="flex items-center gap-1.5 bg-black/25 backdrop-blur-sm p-1 rounded-full border border-eotc-gold/40">
+        <button type="button" data-lang="en" onclick="setLanguage('en')" class="lang-btn w-8 h-8 rounded-full text-xs font-extrabold text-white hover:bg-eotc-gold hover:text-eotc-maroonDark transition">E</button>
+        <button type="button" data-lang="am" onclick="setLanguage('am')" class="lang-btn w-8 h-8 rounded-full text-xs font-extrabold text-white hover:bg-eotc-gold hover:text-eotc-maroonDark transition">አ</button>
+        <button type="button" data-lang="gez" onclick="setLanguage('gez')" class="lang-btn w-8 h-8 rounded-full text-xs font-extrabold text-white hover:bg-eotc-gold hover:text-eotc-maroonDark transition">ግ</button>
+      </div>
+    </div>
+
+    <!-- Center Login Card -->
+    <div class="flex-1 flex items-center justify-center px-4 py-6">
+      <div id="login-frame" class="w-full max-w-md transition-all duration-300">
+        <div class="bg-eotc-ivory/95 backdrop-blur-md rounded-3xl p-6 sm:p-8 shadow-2xl border-2 border-eotc-gold/70 text-center space-y-5">
+          <!-- Circular Logo Slot -->
+          <div class="mx-auto w-28 h-28 rounded-full border-4 border-eotc-gold bg-eotc-parchment shadow-inner flex items-center justify-center overflow-hidden">
+            <img id="login-logo-img" src="" alt="Logo" class="w-full h-full object-cover hidden" onerror="this.classList.add('hidden'); document.getElementById('login-logo-placeholder').classList.remove('hidden');" />
+            <div id="login-logo-placeholder" class="flex flex-col items-center justify-center text-eotc-maroon/70">
+              <i class="fa-solid fa-cross text-2xl text-eotc-gold mb-1"></i>
+              <span class="text-[10px] font-semibold" data-i18n="logo_slot">አርማ</span>
+            </div>
+          </div>
+
+          <!-- Full Association Name -->
+          <div>
+            <h1 id="login-org-name" class="text-lg sm:text-xl font-extrabold text-eotc-maroon leading-snug">
+              የኢትዮጵያ ኦርቶዶክስ ተዋሕዶ ማኅበር አስተዳደር ስርዓት
+            </h1>
+            <p class="text-xs text-eotc-maroon/70 mt-1 font-medium" data-i18n="login_subtitle">
+              በሥርዓት የተመሠረተ የአባላት፣ የገቢ/ወጪ እና የንብረት መართያ
+            </p>
+          </div>
+
+          <!-- Login Form (Username & Password hidden by default via type="password" + eye toggle) -->
+          <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4 text-left">
+            <div>
+              <label class="block text-xs font-bold text-eotc-maroon mb-1" data-i18n="username">የተጠቃሚ ስም</label>
+              <div class="relative">
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-eotc-maroon/60">
+                  <i class="fa-solid fa-user"></i>
+                </span>
+                <input id="login-username" type="password" autocomplete="username" required
+                  class="w-full pl-10 pr-10 py-2.5 rounded-xl border border-eotc-gold/60 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-eotc-gold"
+                  placeholder="••••••••" />
+                <button type="button" onclick="toggleInputVisibility('login-username', 'login-user-eye')" class="absolute right-3 top-1/2 -translate-y-1/2 text-eotc-maroon/60 hover:text-eotc-maroon">
+                  <i id="login-user-eye" class="fa-solid fa-eye"></i>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-eotc-maroon mb-1" data-i18n="password">የይለፍ ቃል</label>
+              <div class="relative">
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-eotc-maroon/60">
+                  <i class="fa-solid fa-lock"></i>
+                </span>
+                <input id="login-password" type="password" autocomplete="current-password" required
+                  class="w-full pl-10 pr-10 py-2.5 rounded-xl border border-eotc-gold/60 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-eotc-gold"
+                  placeholder="••••••••" />
+                <button type="button" onclick="toggleInputVisibility('login-password', 'login-pass-eye')" class="absolute right-3 top-1/2 -translate-y-1/2 text-eotc-maroon/60 hover:text-eotc-maroon">
+                  <i id="login-pass-eye" class="fa-solid fa-eye"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs">
+              <button type="button" onclick="openForgotModal('login')" class="text-eotc-maroon font-semibold hover:underline flex items-center gap-1">
+                <i class="fa-solid fa-key text-eotc-gold"></i>
+                <span data-i18n="forgot_password">የይለፍ ቃል ረሳሁ (OTP)</span>
+              </button>
+            </div>
+
+            <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-eotc-maroon to-eotc-maroonLight hover:from-eotc-maroonDark hover:to-eotc-maroon text-white font-bold text-sm shadow-lg border border-eotc-gold/60 transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-right-to-bracket"></i>
+              <span data-i18n="login_btn">ግባ</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Shared Footer on Login -->
+    <footer class="shared-footer w-full bg-black/35 backdrop-blur-sm border-t border-eotc-gold/30 text-white/90 px-4 sm:px-8 py-4 text-xs"></footer>
+  </section>
+
+  <!-- =====================================================================
+       2. WELCOME FADE SPLASH SCREEN
+       ===================================================================== -->
+  <div id="welcome-screen" class="fixed inset-0 z-[9000] hidden flex-col items-center justify-center bg-gradient-to-b from-eotc-maroonDark via-eotc-maroon to-eotc-maroonDark text-center px-6">
+    <div class="w-32 h-32 rounded-full border-4 border-eotc-gold bg-eotc-ivory/10 flex items-center justify-center overflow-hidden shadow-2xl mb-6">
+      <img id="welcome-logo-img" src="" alt="Logo" class="w-full h-full object-cover hidden" />
+      <i id="welcome-logo-icon" class="fa-solid fa-cross text-5xl text-eotc-goldLight"></i>
+    </div>
+    <p id="welcome-greeting" class="text-3xl sm:text-5xl font-extrabold text-eotc-goldLight tracking-wide mb-3 drop-shadow">
+      እንኳን ደኅና መጡ!
+    </p>
+    <h2 id="welcome-org-name" class="text-lg sm:text-2xl font-bold text-white max-w-2xl">
+      የኢትዮጵያ ኦርቶዶክስ ተዋሕዶ ማኅበር አስተዳደር ስርዓት
+    </h2>
+  </div>
+
+  <!-- =====================================================================
+       3. MAIN APP SHELL (HEADER + DRAWER + TABS + FOOTER)
+       ===================================================================== -->
+  <div id="app-shell" class="hidden min-h-screen flex-col">
+
+    <!-- WIDE HEADER (Full Name Unclipped & Responsive) -->
+    <header id="main-header" class="sticky top-0 z-40 bg-eotc-maroon text-white shadow-lg border-b-2 border-eotc-gold transition-colors duration-300 min-h-[78px] overflow-visible">
+      <div class="w-full max-w-none mx-auto px-3 sm:px-6 lg:px-8 py-3 flex flex-wrap xl:flex-nowrap items-start xl:items-center justify-between gap-4 overflow-visible">
+        <!-- Left: Drawer Toggle + Logo + Full Name -->
+        <div class="flex items-start sm:items-center gap-2.5 sm:gap-3.5 flex-1 min-w-[260px] overflow-visible">
+          <button id="drawer-toggle-btn" type="button" onclick="toggleDrawer()" aria-label="Menu"
+            class="w-10 h-10 rounded-xl bg-black/20 hover:bg-black/35 border border-eotc-gold/40 flex items-center justify-center text-eotc-goldLight shrink-0 transition">
+            <i class="fa-solid fa-bars text-lg"></i>
+          </button>
+
+          <div class="w-11 h-11 rounded-full border-2 border-eotc-gold bg-eotc-ivory/15 flex items-center justify-center overflow-hidden shrink-0">
+            <img id="header-logo-img" src="" alt="Logo" class="w-full h-full object-cover hidden" />
+            <i id="header-logo-icon" class="fa-solid fa-cross text-eotc-goldLight text-sm"></i>
+          </div>
+
+          <div class="flex-1 overflow-visible" style="min-width: 0; overflow: visible;">
+            <h1 id="header-org-name" class="text-sm sm:text-base lg:text-lg font-extrabold leading-snug break-words whitespace-normal text-white" style="overflow: visible; text-overflow: clip; white-space: normal;">
+              የኢትዮጵያ ኦርቶዶክስ ተዋሕዶ ማኅበር አስተዳደር ስርዓት
+            </h1>
+            <div class="flex flex-wrap items-center gap-2 text-[10px] text-eotc-goldLight/90 mt-0.5">
+              <span id="header-role-badge" class="px-1.5 py-0.5 rounded bg-black/25 font-semibold"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Language Switcher + Refresh, Auto-Save 15s, Lock Badge & E.C. Clock -->
+        <div class="flex flex-wrap sm:flex-nowrap items-center justify-end gap-2.5 sm:gap-3 w-full xl:w-auto shrink-0 overflow-visible">
+          <div class="hidden sm:flex items-center gap-1 bg-black/25 p-1 rounded-full border border-eotc-gold/40 shrink-0">
+            <button type="button" data-lang="en" onclick="setLanguage('en')" class="lang-btn-hdr w-7 h-7 rounded-full text-[11px] font-extrabold hover:bg-eotc-gold hover:text-eotc-maroonDark transition">E</button>
+            <button type="button" data-lang="am" onclick="setLanguage('am')" class="lang-btn-hdr w-7 h-7 rounded-full text-[11px] font-extrabold hover:bg-eotc-gold hover:text-eotc-maroonDark transition">አ</button>
+            <button type="button" data-lang="gez" onclick="setLanguage('gez')" class="lang-btn-hdr w-7 h-7 rounded-full text-[11px] font-extrabold hover:bg-eotc-gold hover:text-eotc-maroonDark transition">ግ</button>
+          </div>
+
+          <div class="flex flex-col items-end text-right leading-tight">
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="refreshSystem()" title="Refresh" class="px-2 py-1 rounded-lg bg-black/25 hover:bg-black/40 border border-eotc-gold/40 text-[11px] flex items-center gap-1 transition">
+                <i class="fa-solid fa-rotate-right text-eotc-goldLight"></i>
+                <span class="hidden md:inline" data-i18n="refresh">አድስ</span>
+              </button>
+              <div title="Auto-Save every 15 seconds" class="px-2 py-1 rounded-lg bg-black/25 border border-eotc-gold/40 text-[11px] flex items-center gap-1">
+                <i class="fa-solid fa-clock-rotate-left text-emerald-300"></i>
+                <span id="autosave-countdown" class="font-mono font-bold">15s</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 mt-0.5">
+              <div id="ec-live-clock" class="text-[10px] sm:text-xs font-semibold text-eotc-goldLight tracking-wide">--</div>
+              <div id="header-edit-status" class="text-[9px] sm:text-[10px] px-2 py-0.5 rounded-full bg-emerald-600/90 text-white font-bold flex items-center gap-1">
+                <i class="fa-solid fa-circle-check"></i>
+                <span id="header-edit-status-text">አክቲቭ</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- SIDE DRAWER OVERLAY -->
+    <div id="drawer-backdrop" onclick="closeDrawer()" class="fixed inset-0 z-40 bg-black/50 hidden"></div>
+
+    <!-- SIDE DRAWER -->
+    <aside id="side-drawer" class="drawer-panel fixed top-0 bottom-0 left-0 z-50 w-72 bg-eotc-ivory border-r-2 border-eotc-gold shadow-2xl flex flex-col justify-between -translate-x-full">
+      <div>
+        <div class="p-4 bg-eotc-maroon text-white flex items-center justify-between border-b border-eotc-gold">
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-cross text-eotc-goldLight"></i>
+            <span class="font-bold text-sm" data-i18n="menu_title">ማውጫ</span>
+          </div>
+          <button type="button" onclick="closeDrawer()" class="text-white/80 hover:text-white">
+            <i class="fa-solid fa-xmark text-lg"></i>
+          </button>
+        </div>
+
+        <!-- Mobile Language Switcher inside Drawer -->
+        <div class="flex sm:hidden items-center justify-center gap-2 p-3 border-b border-eotc-gold/30 bg-eotc-parchment">
+          <button type="button" data-lang="en" onclick="setLanguage('en')" class="lang-btn-hdr px-3 py-1 rounded-full text-xs font-bold border border-eotc-gold">E</button>
+          <button type="button" data-lang="am" onclick="setLanguage('am')" class="lang-btn-hdr px-3 py-1 rounded-full text-xs font-bold border border-eotc-gold">አ</button>
+          <button type="button" data-lang="gez" onclick="setLanguage('gez')" class="lang-btn-hdr px-3 py-1 rounded-full text-xs font-bold border border-eotc-gold">ግ</button>
+        </div>
+
+        <nav class="p-3 space-y-1 text-sm font-semibold">
+          <button onclick="switchTab('dashboard')" data-tab="dashboard" class="drawer-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left hover:bg-eotc-parchment transition">
+            <i class="fa-solid fa-gauge-high w-5 text-eotc-maroon"></i> <span data-i18n="tab_dashboard">ዳሽቦርድ</span>
+          </button>
+          <button onclick="switchTab('about')" data-tab="about" class="drawer-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left hover:bg-eotc-parchment transition">
+            <i class="fa-solid fa-church w-5 text-eotc-maroon"></i> <span data-i18n="tab_about">ስለ ማህበሩ</span>
+          </button>
+          <button onclick="switchTab('contributions')" data-tab="contributions" class="drawer-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left hover:bg-eotc-parchment transition">
+            <i class="fa-solid fa-hand-holding-dollar w-5 text-eotc-maroon"></i> <span data-i18n="tab_contributions">ወርሃዊ አስተዋጽኦ ክትትል</span>
+          </button>
+          <button onclick="switchTab('finance')" data-tab="finance" class="drawer-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left hover:bg-eotc-parchment transition">
+            <i class="fa-solid fa-scale-balanced w-5 text-eotc-maroon"></i> <span data-i18n="tab_finance">ወጪ ገቢ መከታተያ</span>
+          </button>
+          <button onclick="switchTab('assets')" data-tab="assets" class="drawer-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left hover:bg-eotc-parchment transition">
+            <i class="fa-solid fa-boxes-stacked w-5 text-eotc-maroon"></i> <span data-i18n="tab_assets">ንብረት ቁጥጥር እና ክትትል</span>
+          </button>
+          <button onclick="switchTab('reports')" data-tab="reports" class="drawer-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left hover:bg-eotc-parchment transition">
+            <i class="fa-solid fa-file-lines w-5 text-eotc-maroon"></i> <span data-i18n="tab_reports">ሪፖርቶች</span>
+          </button>
+          <!-- Settings tab: ONLY visible when logged in with password 211605 -->
+          <button id="drawer-settings-btn" onclick="switchTab('settings')" data-tab="settings" class="drawer-nav-btn hidden w-full items-center gap-3 px-3.5 py-2.5 rounded-xl text-left hover:bg-eotc-parchment transition">
+            <i class="fa-solid fa-gear w-5 text-eotc-gold"></i> <span data-i18n="tab_settings">መቼት</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Bottom Logout -->
+      <div class="p-3 border-t border-eotc-gold/40">
+        <button onclick="logout()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-white font-bold text-sm shadow transition">
+          <i class="fa-solid fa-right-from-bracket"></i> <span data-i18n="logout">ውጣ</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <main id="main-content" class="flex-1 w-full max-w-[1600px] mx-auto px-3 sm:px-6 py-5 space-y-6">
+
+      <!-- TAB 1: DASHBOARD -->
+      <section id="tab-dashboard" class="tab-panel space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-eotc-maroon flex items-center gap-2">
+              <i class="fa-solid fa-newspaper text-eotc-gold"></i>
+              <span data-i18n="dashboard_news_title">ዜናዎች፣ መረጃዎች እና መልእክቶች</span>
+            </h2>
+            <p class="text-xs text-slate-600" data-i18n="dashboard_news_sub">በመቼት ውስጥ የሚስተካከሉ እና የሚታከሉ ማስታወቂያዎች</p>
+          </div>
+          <div class="flex items-center gap-2 text-xs font-bold text-eotc-maroon bg-eotc-parchment px-3 py-1.5 rounded-full border border-eotc-gold/40">
+            <i class="fa-solid fa-percent text-eotc-gold"></i>
+            <span data-i18n="fesese_30">30% ፈሰስ</span>: <span id="dash-fesese-val">0.00</span>
+          </div>
+        </div>
+
+        <div id="dashboard-posts-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+        <!-- Pagination Controls -->
+        <div class="flex items-center justify-center gap-3 pt-2">
+          <button onclick="changeDashboardPage(-1)" class="px-4 py-2 rounded-xl bg-white border border-eotc-gold/50 text-eotc-maroon font-bold text-xs hover:bg-eotc-parchment transition">
+            <i class="fa-solid fa-chevron-right"></i> <span data-i18n="prev_page">ወደ ኋላ</span>
+          </button>
+          <span id="dashboard-page-info" class="text-xs font-bold text-eotc-maroon px-3 py-1.5 rounded-lg bg-eotc-parchment">1 / 1</span>
+          <button onclick="changeDashboardPage(1)" class="px-4 py-2 rounded-xl bg-white border border-eotc-gold/50 text-eotc-maroon font-bold text-xs hover:bg-eotc-parchment transition">
+            <span data-i18n="next_page">ወደ ፊት</span> <i class="fa-solid fa-chevron-left"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- TAB 2: ABOUT ASSOCIATION -->
+      <section id="tab-about" class="tab-panel hidden space-y-5">
+        <h2 class="text-xl sm:text-2xl font-extrabold text-eotc-maroon flex items-center gap-2">
+          <i class="fa-solid fa-church text-eotc-gold"></i>
+          <span data-i18n="tab_about">ስለ ማህበሩ</span>
+        </h2>
+        <div id="about-content-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- TAB 3: MONTHLY CONTRIBUTIONS -->
+      <section id="tab-contributions" class="tab-panel hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-xl sm:text-2xl font-extrabold text-eotc-maroon flex items-center gap-2">
+            <i class="fa-solid fa-hand-holding-dollar text-eotc-gold"></i>
+            <span data-i18n="tab_contributions">ወርሃዊ አስተዋጽኦ ክትትል</span>
+          </h2>
+          <div class="flex flex-wrap items-center gap-2 no-print">
+            <button onclick="downloadContribTemplate()" class="px-3 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+              <i class="fa-solid fa-file-excel"></i> <span data-i18n="excel_template">ኤክሴል ቴምፕሌት</span>
+            </button>
+            <label class="edit-gated px-3 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm cursor-pointer transition">
+              <i class="fa-solid fa-file-arrow-up"></i> <span data-i18n="excel_upload">ኤክሴል አፕሎድ</span>
+              <input type="file" accept=".csv,.txt" class="hidden" onchange="uploadContribCSV(event)" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Summary KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="eotc-card p-4 border-l-4 border-l-eotc-maroon">
+            <div class="text-xs font-bold text-slate-500" data-i18n="total_contributions">ጠቅላላ አስተዋጽኦ ድምር</div>
+            <div id="kpi-total-contrib" class="text-2xl font-extrabold text-eotc-maroon mt-1">0.00</div>
+            <div class="text-xs font-bold text-emerald-700 mt-1">
+              <span data-i18n="fesese_30">30% ፈሰስ</span>: <span id="kpi-fesese">0.00</span>
+            </div>
+          </div>
+          <div class="eotc-card p-4 border-l-4 border-l-eotc-gold">
+            <div class="text-xs font-bold text-slate-500" data-i18n="total_members">ጠቅላላ አባላት ብዛት</div>
+            <div id="kpi-total-members" class="text-2xl font-extrabold text-eotc-maroon mt-1">0</div>
+          </div>
+          <div class="eotc-card p-4 border-l-4 border-l-emerald-700">
+            <div class="text-xs font-bold text-slate-500" data-i18n="paying_members">የሚከፍሉ አባላት</div>
+            <div id="kpi-paying-members" class="text-2xl font-extrabold text-emerald-800 mt-1">0</div>
+          </div>
+        </div>
+
+        <!-- Add Member + Search & Filter Bar -->
+        <div class="eotc-card p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <button onclick="guardEdit(() => openMemberModal())" class="edit-gated px-4 py-2 rounded-lg bg-eotc-maroon hover:bg-eotc-maroonLight text-white text-sm font-bold flex items-center gap-2 shadow transition">
+              <i class="fa-solid fa-plus"></i> <span data-i18n="add_member">አባል ጨምር</span>
+            </button>
+
+            <div class="flex flex-wrap items-center gap-2 flex-1 justify-end">
+              <select id="contrib-search-type" onchange="renderContributions()" class="px-3 py-2 rounded-lg border border-eotc-gold/50 bg-eotc-ivory text-xs font-bold text-eotc-maroon">
+                <option value="code" data-i18n="by_code">በመለያ ኮድ</option>
+                <option value="name" data-i18n="by_name">በስም</option>
+                <option value="phone" data-i18n="by_phone">በስልክ</option>
+                <option value="dept" data-i18n="by_dept">በክፍላት</option>
+                <option value="bank" data-i18n="by_bank">በባንኮች</option>
+                <option value="method" data-i18n="by_method">በክፍያ መንገዶች</option>
+                <option value="alpha" data-i18n="by_alpha">በአልፋቤትክ</option>
+              </select>
+              <input id="contrib-search-input" oninput="renderContributions()" type="text" placeholder="ፈልግ..." class="px-3 py-2 rounded-lg border border-eotc-gold/50 text-xs w-full sm:w-60 focus:outline-none focus:ring-2 focus:ring-eotc-gold" />
+            </div>
+          </div>
+
+          <!-- Totals Breakdown: Banks, Departments, Payment Methods -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-eotc-gold/25 text-xs">
+            <div class="bg-eotc-ivory p-3 rounded-xl border border-eotc-gold/30">
+              <div class="font-extrabold text-eotc-maroon mb-1.5" data-i18n="bank_totals">በባንክ ድምር</div>
+              <div id="contrib-bank-totals" class="space-y-1"></div>
+            </div>
+            <div class="bg-eotc-ivory p-3 rounded-xl border border-eotc-gold/30">
+              <div class="font-extrabold text-eotc-maroon mb-1.5" data-i18n="dept_totals">በአገልግሎት ክፍል ድምር</div>
+              <div id="contrib-dept-totals" class="space-y-1"></div>
+            </div>
+            <div class="bg-eotc-ivory p-3 rounded-xl border border-eotc-gold/30">
+              <div class="font-extrabold text-eotc-maroon mb-1.5" data-i18n="method_totals">በክፍያ መንገድ ድምር</div>
+              <div id="contrib-method-totals" class="space-y-1"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dynamic Ethiopian Year Selector -->
+        <div class="flex items-center justify-between bg-eotc-parchment px-4 py-2.5 rounded-xl border border-eotc-gold/40">
+          <button onclick="changeContribYear(-1)" class="px-3 py-1.5 rounded-lg bg-white border border-eotc-gold/50 text-eotc-maroon font-bold text-xs hover:bg-eotc-gold/20">
+            <i class="fa-solid fa-chevron-right"></i> <span data-i18n="prev_year">ቀዳሚ ዓ.ም</span>
+          </button>
+          <div class="text-sm sm:text-base font-extrabold text-eotc-maroon">
+            <span id="contrib-year-display">2019 ዓ.ም</span>
+          </div>
+          <button onclick="changeContribYear(1)" class="px-3 py-1.5 rounded-lg bg-white border border-eotc-gold/50 text-eotc-maroon font-bold text-xs hover:bg-eotc-gold/20">
+            <span data-i18n="next_year">ቀጣይ ዓ.ም</span> <i class="fa-solid fa-chevron-left"></i>
+          </button>
+        </div>
+
+        <!-- Main Contributions Matrix Table -->
+        <div class="eotc-card overflow-hidden">
+          <div class="overflow-x-auto max-h-[65vh]">
+            <table id="contributions-table" class="contrib-table w-full text-xs border-collapse">
+              <thead id="contrib-thead" class="bg-eotc-maroon text-white sticky top-0 z-20"></thead>
+              <tbody id="contrib-tbody" class="divide-y divide-eotc-gold/20"></tbody>
+              <tfoot id="contrib-tfoot" class="bg-eotc-parchment font-extrabold text-eotc-maroon sticky bottom-0 z-20"></tfoot>
+            </table>
+          </div>
+        </div>
+
+        <!-- Recent Registrations (up to 15) -->
+        <div class="eotc-card p-4">
+          <h3 class="text-sm font-extrabold text-eotc-maroon mb-2 flex items-center gap-2">
+            <i class="fa-solid fa-clock-rotate-left text-eotc-gold"></i>
+            <span data-i18n="recent_registrations">የቅርብ ጊዜ ምዝገባ (እስከ 15)</span>
+          </h3>
+          <ul id="contrib-recent-list" class="divide-y divide-eotc-gold/20 text-xs"></ul>
+        </div>
+      </section>
+
+      <!-- TAB 4: INCOME & EXPENSE -->
+      <section id="tab-finance" class="tab-panel hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-xl sm:text-2xl font-extrabold text-eotc-maroon flex items-center gap-2">
+            <i class="fa-solid fa-scale-balanced text-eotc-gold"></i>
+            <span data-i18n="tab_finance">ወጪ ገቢ መከታተያ</span>
+          </h2>
+          <div class="flex items-center gap-2 no-print">
+            <button onclick="downloadFinanceTemplate()" class="px-3 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-1.5">
+              <i class="fa-solid fa-file-excel"></i> <span data-i18n="excel_template">ኤክሴል ቴምፕሌት</span>
+            </button>
+            <label class="edit-gated px-3 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+              <i class="fa-solid fa-file-arrow-up"></i> <span data-i18n="excel_upload">ኤክሴል አፕሎድ</span>
+              <input type="file" accept=".csv,.txt" class="hidden" onchange="uploadFinanceCSV(event)" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Finance KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div class="eotc-card p-3.5 border-t-4 border-t-slate-600">
+            <div class="text-[11px] font-bold text-slate-500" data-i18n="carried_over">ካለፈው የተዛወረ</div>
+            <div id="fin-carried-total" class="text-lg font-extrabold text-slate-800 mt-1">0.00</div>
+            <div class="text-[10px] text-slate-600 mt-1 space-y-0.5">
+              <div><span data-i18n="in_bank">በባንክ</span>: <span id="fin-carried-bank">0.00</span></div>
+              <div><span data-i18n="working_capital">የስራ ማስኬጃ</span>: <span id="fin-carried-wc">0.00</span></div>
+            </div>
+          </div>
+
+          <div class="eotc-card p-3.5 border-t-4 border-t-eotc-gold">
+            <div class="text-[11px] font-bold text-slate-500" data-i18n="fesese_30">30% ፈሰስ</div>
+            <div id="fin-fesese" class="text-lg font-extrabold text-eotc-maroon mt-1">0.00</div>
+            <div class="text-[10px] text-slate-500 mt-1" data-i18n="from_contributions">ከወርሃዊ አስተዋጽኦ</div>
+          </div>
+
+          <div class="eotc-card p-3.5 border-t-4 border-t-emerald-600">
+            <div class="text-[11px] font-bold text-slate-500" data-i18n="total_income">የገቢ ድምር</div>
+            <div id="fin-income-total" class="text-lg font-extrabold text-emerald-700 mt-1">0.00</div>
+          </div>
+
+          <div class="eotc-card p-3.5 border-t-4 border-t-red-600">
+            <div class="text-[11px] font-bold text-slate-500" data-i18n="total_expense">የወጪ ድምር</div>
+            <div id="fin-expense-total" class="text-lg font-extrabold text-red-700 mt-1">0.00</div>
+          </div>
+
+          <div class="eotc-card p-3.5 border-t-4 border-t-eotc-maroon bg-eotc-ivory">
+            <div class="text-[11px] font-bold text-eotc-maroon" data-i18n="grand_balance">ጠቅላላ ሚዛን</div>
+            <div id="fin-balance" class="text-xl font-extrabold text-eotc-maroon mt-1">0.00</div>
+            <div class="text-[10px] text-slate-600 mt-1 space-y-0.5">
+              <div><span data-i18n="in_bank">በባንክ</span>: <span id="fin-bal-bank">0.00</span></div>
+              <div><span data-i18n="working_capital">የስራ ማስኬጃ</span>: <span id="fin-bal-wc">0.00</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Add Income/Expense Button -->
+        <div class="flex items-center justify-between">
+          <button onclick="guardEdit(() => openFinanceModal())" class="edit-gated px-4 py-2 rounded-lg bg-eotc-maroon hover:bg-eotc-maroonLight text-white text-sm font-bold flex items-center gap-2 shadow transition">
+            <i class="fa-solid fa-plus"></i> <span data-i18n="add_finance">ገቢ/ወጪ መዝግብ</span>
+          </button>
+        </div>
+
+        <!-- Finance Table -->
+        <div class="eotc-card overflow-x-auto">
+          <table class="w-full text-xs border-collapse">
+            <thead class="bg-eotc-maroon text-white">
+              <tr>
+                <th class="p-2.5 text-left">#</th>
+                <th class="p-2.5 text-left" data-i18n="type">ዓይነት</th>
+                <th class="p-2.5 text-left" data-i18n="amount">መጠን</th>
+                <th class="p-2.5 text-left" data-i18n="dept">ክፍላት</th>
+                <th class="p-2.5 text-left" data-i18n="reason">ምክንያት</th>
+                <th class="p-2.5 text-left" data-i18n="req_date">የተጠየቀበት ቀን E.C</th>
+                <th class="p-2.5 text-left" data-i18n="set_date">የተወራረደበት ቀን E.C</th>
+                <th class="p-2.5 text-left" data-i18n="comment">አስተያየት</th>
+                <th class="p-2.5 text-center" data-i18n="actions">ድርጊት</th>
+              </tr>
+            </thead>
+            <tbody id="finance-table-body" class="divide-y divide-eotc-gold/20"></tbody>
+          </table>
+        </div>
+
+        <!-- Recent Finance Logs (up to 10) -->
+        <div class="eotc-card p-4">
+          <h3 class="text-sm font-extrabold text-eotc-maroon mb-2 flex items-center gap-2">
+            <i class="fa-solid fa-clock-rotate-left text-eotc-gold"></i>
+            <span data-i18n="recent_finance">የቅርብ ጊዜ መዝገብ (እስከ 10)</span>
+          </h3>
+          <ul id="finance-recent-list" class="divide-y divide-eotc-gold/20 text-xs"></ul>
+        </div>
+      </section>
+
+      <!-- TAB 5: ASSET CONTROL -->
+      <section id="tab-assets" class="tab-panel hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-xl sm:text-2xl font-extrabold text-eotc-maroon flex items-center gap-2">
+            <i class="fa-solid fa-boxes-stacked text-eotc-gold"></i>
+            <span data-i18n="tab_assets">ንብረት ቁጥጥር እና ክትትል</span>
+          </h2>
+          <div class="flex items-center gap-2 no-print">
+            <button onclick="downloadAssetTemplate()" class="px-3 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-1.5">
+              <i class="fa-solid fa-file-excel"></i> <span data-i18n="excel_template">ኤክሴል ቴምፕሌት</span>
+            </button>
+            <label class="edit-gated px-3 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+              <i class="fa-solid fa-file-arrow-up"></i> <span data-i18n="excel_upload">ኤክሴል አፕሎድ</span>
+              <input type="file" accept=".csv,.txt" class="hidden" onchange="uploadAssetCSV(event)" />
+            </label>
+          </div>
+        </div>
+
+        <button onclick="guardEdit(() => openAssetModal())" class="edit-gated px-4 py-2 rounded-lg bg-eotc-maroon hover:bg-eotc-maroonLight text-white text-sm font-bold flex items-center gap-2 shadow transition">
+          <i class="fa-solid fa-plus"></i> <span data-i18n="add_asset">ንብረት ጨምር</span>
+        </button>
+
+        <div class="eotc-card overflow-x-auto">
+          <table class="w-full text-xs border-collapse">
+            <thead class="bg-eotc-maroon text-white">
+              <tr>
+                <th class="p-2.5 text-left">#</th>
+                <th class="p-2.5 text-left" data-i18n="code">መለያ ኮድ</th>
+                <th class="p-2.5 text-left" data-i18n="asset_name">የንብረቱ ስም</th>
+                <th class="p-2.5 text-left" data-i18n="purchase_date">የተገዛበት ቀን E.C</th>
+                <th class="p-2.5 text-left" data-i18n="entry_date">ወደ ሲስተም የገባበት ቀን E.C</th>
+                <th class="p-2.5 text-left" data-i18n="comment">አስተያየት</th>
+                <th class="p-2.5 text-center" data-i18n="actions">ድርጊት</th>
+              </tr>
+            </thead>
+            <tbody id="assets-table-body" class="divide-y divide-eotc-gold/20"></tbody>
+          </table>
+        </div>
+
+        <div class="eotc-card p-4">
+          <h3 class="text-sm font-extrabold text-eotc-maroon mb-2 flex items-center gap-2">
+            <i class="fa-solid fa-clock-rotate-left text-eotc-gold"></i>
+            <span data-i18n="recent_assets">የቅርብ ጊዜ መረጃ (እስከ 10)</span>
+          </h3>
+          <ul id="assets-recent-list" class="divide-y divide-eotc-gold/20 text-xs"></ul>
+        </div>
+      </section>
+
+      <!-- TAB 6: REPORTS -->
+      <section id="tab-reports" class="tab-panel hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-xl sm:text-2xl font-extrabold text-eotc-maroon flex items-center gap-2">
+            <i class="fa-solid fa-file-lines text-eotc-gold"></i>
+            <span data-i18n="tab_reports">ሪፖርቶች</span>
+          </h2>
+          <div class="flex flex-wrap items-center gap-2 no-print">
+            <button onclick="exportReport('excel')" class="px-3 py-2 rounded-lg bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5"><i class="fa-solid fa-file-excel"></i> Excel</button>
+            <button onclick="exportReport('doc')" class="px-3 py-2 rounded-lg bg-blue-700 text-white text-xs font-bold flex items-center gap-1.5"><i class="fa-solid fa-file-word"></i> Doc</button>
+            <button onclick="exportReport('pdf')" class="px-3 py-2 rounded-lg bg-red-700 text-white text-xs font-bold flex items-center gap-1.5"><i class="fa-solid fa-file-pdf"></i> PDF</button>
+            <button onclick="exportReport('ppt')" class="px-3 py-2 rounded-lg bg-amber-700 text-white text-xs font-bold flex items-center gap-1.5"><i class="fa-solid fa-file-powerpoint"></i> PPT</button>
+          </div>
+        </div>
+
+        <div class="eotc-card p-4 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <div>
+              <label class="font-bold text-eotc-maroon" data-i18n="report_type">የሪፖርት ዓይነት</label>
+              <select id="rep-type" onchange="toggleReportFilters(); generateReport();" class="w-full mt-1 px-3 py-2 rounded-lg border border-eotc-gold/50 bg-eotc-ivory font-semibold">
+                <option value="contributions" data-i18n="tab_contributions">ወርሃዊ አስተዋጽኦ</option>
+                <option value="finance_all" data-i18n="tab_finance">ወጪ ገቢ</option>
+                <option value="income_only" data-i18n="income_only">ገቢ ብቻ</option>
+                <option value="expense_only" data-i18n="expense_only">ወጪ ብቻ</option>
+                <option value="assets" data-i18n="tab_assets">ንብረት</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="font-bold text-eotc-maroon" data-i18n="start_date">መነሻ ቀን (E.C)</label>
+              <input id="rep-start-date" type="date" onchange="syncReportDateRangeUI(); generateReport();" class="w-full mt-1 px-3 py-2 rounded-lg border border-eotc-gold/50 bg-white" />
+              <div class="flex items-center justify-between gap-1 mt-1">
+                <div id="rep-start-ec-preview" class="text-[10px] font-semibold text-eotc-maroon/80 truncate">All dates</div>
+                <button type="button" onclick="openEcPickerModal('rep-start-date')" class="text-[10px] px-1.5 py-0.5 rounded bg-eotc-parchment border border-eotc-gold/40 text-eotc-maroon font-bold hover:bg-eotc-gold/20 shrink-0">E.C.</button>
+              </div>
+            </div>
+
+            <div>
+              <label class="font-bold text-eotc-maroon" data-i18n="end_date">መጨረሻ ቀን (E.C)</label>
+              <input id="rep-end-date" type="date" onchange="syncReportDateRangeUI(); generateReport();" class="w-full mt-1 px-3 py-2 rounded-lg border border-eotc-gold/50 bg-white" />
+              <div class="flex items-center justify-between gap-1 mt-1">
+                <div id="rep-end-ec-preview" class="text-[10px] font-semibold text-eotc-maroon/80 truncate">All dates</div>
+                <button type="button" onclick="openEcPickerModal('rep-end-date')" class="text-[10px] px-1.5 py-0.5 rounded bg-eotc-parchment border border-eotc-gold/40 text-eotc-maroon font-bold hover:bg-eotc-gold/20 shrink-0">E.C.</button>
+              </div>
+            </div>
+
+            <div id="rep-dept-wrap">
+              <label class="font-bold text-eotc-maroon" data-i18n="dept">የአገልግሎት ክፍል</label>
+              <select id="rep-dept" onchange="generateReport()" class="w-full mt-1 px-3 py-2 rounded-lg border border-eotc-gold/50 bg-eotc-ivory"></select>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] bg-eotc-ivory px-3 py-2 rounded-xl border border-eotc-gold/30">
+            <div class="flex items-center gap-2">
+              <i class="fa-solid fa-calendar-check text-eotc-gold"></i>
+              <span id="rep-active-range-badge" class="font-bold text-eotc-maroon">Range: All Dates</span>
+            </div>
+            <button type="button" onclick="clearReportDateRange()" class="px-2.5 py-1 rounded-lg bg-white border border-eotc-gold/40 text-eotc-maroon font-bold hover:bg-eotc-parchment">
+              Clear Dates
+            </button>
+          </div>
+
+          <div id="rep-contrib-filters" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs items-center pt-2 border-t border-eotc-gold/20">
+            <label class="flex items-center gap-2 font-bold text-eotc-maroon cursor-pointer">
+              <input id="rep-paying-only" type="checkbox" onchange="generateReport()" class="w-4 h-4 accent-eotc-maroon" />
+              <span data-i18n="paying_only">የሚከፍሉ ብቻ</span>
+            </label>
+            <div>
+              <select id="rep-method" onchange="generateReport()" class="w-full px-3 py-2 rounded-lg border border-eotc-gold/50 bg-eotc-ivory"></select>
+            </div>
+            <button onclick="generateReport()" class="px-4 py-2.5 rounded-xl bg-eotc-maroon hover:bg-eotc-maroonLight text-white font-bold flex items-center justify-center gap-2 shadow">
+              <i class="fa-solid fa-magnifying-glass-chart"></i> <span data-i18n="generate_report">ሪፖርት አውጣ</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="eotc-card overflow-x-auto">
+          <div id="rep-summary-meta" class="px-4 py-2.5 bg-eotc-parchment/70 border-b border-eotc-gold/25 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-eotc-maroon">
+            <span id="rep-meta-title">Ready</span>
+            <span id="rep-meta-count" class="px-2.5 py-0.5 rounded-full bg-white border border-eotc-gold/40">0</span>
+          </div>
+          <table id="report-table" class="w-full text-xs border-collapse">
+            <thead id="report-thead" class="bg-eotc-maroon text-white"></thead>
+            <tbody id="report-tbody" class="divide-y divide-eotc-gold/20"></tbody>
+            <tfoot id="report-tfoot" class="bg-eotc-parchment font-extrabold text-eotc-maroon"></tfoot>
+          </table>
+        </div>
+
+        <div class="eotc-card p-4">
+          <h3 class="text-sm font-extrabold text-eotc-maroon mb-2 flex items-center gap-2">
+            <i class="fa-solid fa-clock-rotate-left text-eotc-gold"></i>
+            <span data-i18n="recent_reports">የቅርብ ጊዜ ሪፖርቶች (እስከ 10)</span>
+          </h3>
+          <ul id="reports-recent-list" class="divide-y divide-eotc-gold/20 text-xs"></ul>
+        </div>
+      </section>
+
+      <!-- TAB 7: SETTINGS (ONLY ACCESSIBLE WHEN LOGGED IN WITH 211605) -->
+      <section id="tab-settings" class="tab-panel hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-xl sm:text-2xl font-extrabold text-eotc-maroon flex items-center gap-2">
+            <i class="fa-solid fa-gear text-eotc-gold"></i>
+            <span data-i18n="tab_settings">መቼት</span>
+          </h2>
+        </div>
+
+        <!-- Settings Password Gate (Default: 12345 + Forgot OTP) -->
+        <div id="settings-gate" class="eotc-card max-w-md mx-auto p-6 text-center space-y-4">
+          <div class="w-14 h-14 mx-auto rounded-full bg-eotc-parchment border-2 border-eotc-gold flex items-center justify-center text-eotc-maroon text-xl">
+            <i class="fa-solid fa-shield-halved"></i>
+          </div>
+          <h3 class="font-extrabold text-eotc-maroon" data-i18n="settings_gate_title">የመቼት ይለፍ ቃል ያስገቡ</h3>
+          <div class="relative">
+            <input id="settings-gate-pass" type="password" class="w-full px-4 py-2.5 pr-10 rounded-xl border border-eotc-gold/60 text-sm text-center" placeholder="••••••••" />
+            <button type="button" onclick="toggleInputVisibility('settings-gate-pass', 'settings-gate-eye')" class="absolute right-3 top-1/2 -translate-y-1/2 text-eotc-maroon/60">
+              <i id="settings-gate-eye" class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+          <div class="flex items-center justify-center gap-2">
+            <button onclick="unlockSettings()" class="px-5 py-2.5 rounded-xl bg-eotc-maroon text-white font-bold text-sm" data-i18n="unlock">ክፈት</button>
+            <button type="button" onclick="openForgotModal('settings')" class="px-4 py-2.5 rounded-xl bg-eotc-parchment border border-eotc-gold text-eotc-maroon font-bold text-xs" data-i18n="forgot_password">የይለፍ ቃል ረሳሁ (OTP)</button>
+          </div>
+        </div>
+
+        <!-- Unlocked Settings Workspace -->
+        <div id="settings-workspace" class="hidden space-y-4">
+          <!-- Top Controls: Active/Inactive, Lock & Exit, Save & Refresh -->
+          <div class="eotc-card p-3.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="settings-active-toggle" onclick="toggleInlineEditActive()" class="px-3 py-1.5 rounded-lg text-xs font-bold border transition flex items-center gap-1.5">
+                <i class="fa-solid fa-toggle-on"></i> <span data-i18n="active_edit">አክቲቭ / ኢናክቲቭ</span>
+              </button>
+              <button onclick="lockAndExitSettings()" class="px-3 py-1.5 rounded-lg bg-red-50 text-red-700 border border-red-200 text-xs font-bold flex items-center gap-1.5 hover:bg-red-100">
+                <i class="fa-solid fa-lock"></i> <span data-i18n="lock_exit">ቆልፈህ ውጣ</span>
+              </button>
+            </div>
+            <button onclick="saveAndRefreshAll()" class="px-4 py-1.5 rounded-lg bg-eotc-maroon text-white text-xs font-bold flex items-center gap-1.5 shadow">
+              <i class="fa-solid fa-floppy-disk"></i> <i class="fa-solid fa-rotate-right"></i> <span data-i18n="save_refresh">ሴቭ እና ሪፍሬሽ</span>
+            </button>
+          </div>
+
+          <!-- Sub-Tabs -->
+          <div class="flex flex-wrap gap-1.5 bg-eotc-parchment p-2 rounded-2xl border border-eotc-gold/40 text-xs font-bold">
+            <button onclick="switchSettingsSubtab('login')" data-sub="login" class="st-sub-btn px-3 py-2 rounded-xl bg-eotc-maroon text-white">Login Screen</button>
+            <button onclick="switchSettingsSubtab('welcome')" data-sub="welcome" class="st-sub-btn px-3 py-2 rounded-xl hover:bg-white">Welcome</button>
+            <button onclick="switchSettingsSubtab('header')" data-sub="header" class="st-sub-btn px-3 py-2 rounded-xl hover:bg-white">Header</button>
+            <button onclick="switchSettingsSubtab('footer')" data-sub="footer" class="st-sub-btn px-3 py-2 rounded-xl hover:bg-white">Footer</button>
+            <button onclick="switchSettingsSubtab('dashboard')" data-sub="dashboard" class="st-sub-btn px-3 py-2 rounded-xl hover:bg-white">Dashboard</button>
+            <button onclick="switchSettingsSubtab('contrib')" data-sub="contrib" class="st-sub-btn px-3 py-2 rounded-xl hover:bg-white">Contributions</button>
+            <button onclick="switchSettingsSubtab('finance')" data-sub="finance" class="st-sub-btn px-3 py-2 rounded-xl hover:bg-white">Finance</button>
+            <button onclick="switchSettingsSubtab('about')" data-sub="about" class="st-sub-btn px-3 py-2 rounded-xl hover:bg-white">About</button>
+            <button onclick="switchSettingsSubtab('security')" data-sub="security" class="st-sub-btn px-3 py-2 rounded-xl hover:bg-white">Security & Email</button>
+            <button onclick="switchSettingsSubtab('google')" data-sub="google" class="st-sub-btn px-3 py-2 rounded-xl hover:bg-white">Google & JSON</button>
+          </div>
+
+          <div id="settings-subtab-content" class="eotc-card p-5 space-y-4"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- SHARED FOOTER IN APP -->
+    <footer class="shared-footer w-full bg-eotc-maroonDark text-white/90 border-t-2 border-eotc-gold px-4 sm:px-8 py-4 text-xs mt-auto"></footer>
+  </div>
+
+  <!-- =====================================================================
+       MODALS: MEMBER, CONTRIBUTION CELL, FINANCE, ASSET, FORGOT OTP, EC PICKER
+       ===================================================================== -->
+  <div id="member-modal" class="fixed inset-0 z-[9500] hidden items-center justify-center bg-black/60 p-4">
+    <div class="bg-eotc-ivory rounded-2xl border-2 border-eotc-gold w-full max-w-md p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-eotc-gold/30 pb-2">
+        <h3 id="member-modal-title" class="font-extrabold text-eotc-maroon text-base" data-i18n="add_member">አባል ጨምር</h3>
+        <button onclick="closeModal('member-modal')" class="text-slate-500 hover:text-red-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form onsubmit="saveMember(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="mem-edit-id" />
+        <div>
+          <label class="font-bold text-eotc-maroon" data-i18n="code">መለያ ኮድ</label>
+          <input id="mem-code" required class="w-full mt-1 px-3 py-2 rounded-lg border border-eotc-gold/50 bg-white" placeholder="M-001" />
+        </div>
+        <div>
+          <label class="font-bold text-eotc-maroon" data-i18n="full_name">ሙሉ ስም</label>
+          <input id="mem-name" required class="w-full mt-1 px-3 py-2 rounded-lg border border-eotc-gold/50 bg-white" />
+        </div>
+        <div>
+          <label class="font-bold text-eotc-maroon" data-i18n="phone_9">ስልክ ቁጥር (9 ዲጂት)</label>
+          <input id="mem-phone" type="tel" pattern="[0-9]{9}" maxlength="9" required class="w-full mt-1 px-3 py-2 rounded-lg border border-eotc-gold/50 bg-white" placeholder="911223344" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="font-bold text-eotc-maroon" data-i18n="gender">ጾታ</label>
+            <select id="mem-gender" class="w-full mt-1 px-3 py-2 rounded-lg border border-eotc-gold/50 bg-white">
+              <option value="ወንድ">ወንድ</option>
+              <option value="ሴት">ሴት</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-bold text-eotc-maroon" data-i18n="dept">የአገልግሎት ክፍል</label>
+            <select id="mem-dept" class="w-full mt-1 px-3 py-2 rounded-lg border border-eotc-gold/50 bg-white"></select>
+          </div>
+        </div>
+        <div>
+          <label class="font-bold text-eotc-maroon" data-i18n="comment">ኮመንት</label>
+          <input id="mem-comment" class="w-full mt-1 px-3 py-2 rounded-lg border border-eotc-gold/50 bg-white" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('member-modal')" class="px-4 py-2 rounded-lg bg-slate-200 font-bold" data-i18n="cancel">ሰርዝ</button>
+          <button type="submit" class="px-5 py-2 rounded-lg bg-eotc-maroon text-white font-bold flex items-center gap-1.5">
+            <i class="fa-solid fa-floppy-disk"></i> <span data-i18n="save">ሴቭ</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="cell-modal" class="fixed inset-0 z-[9500] hidden items-center justify-center bg-black/60 p-4">
+    <div class="bg-eotc-ivory rounded-2xl border-2 border-eotc-gold w-full max-w-lg p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-eotc-gold/30 pb-2">
+        <h3 id="cell-modal-title" class="font-extrabold text-eotc-maroon text-sm">የክፍያ መዝገብ</h3>
+        <button onclick="closeModal('cell-modal')" class="text-slate-500 hover:text-red-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div id="cell-payments-list" class="space-y-2 text-xs"></div>
+      <form onsubmit="saveCellPayment(event)" class="space-y-3 text-xs border-t border-eotc-gold/30 pt-3">
+        <input type="hidden" id="cell-edit-index" value="-1" />
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="font-bold text-eotc-maroon" data-i18n="amount">መጠን</label>
+            <input id="cell-amount" type="number" step="0.01" required class="w-full mt-1 px-3 py-2 rounded-lg border border-eotc-gold/50 bg-white" />
+          </div>
+          <div>
+            <label class="font-bold text-eotc-maroon" data-i18n="payment_method">የክፍያ መንገድ</label>
+            <select id="cell-method" class="w-full mt-1 px-3 py-2 rounded-lg border border-eotc-gold/50 bg-white"></select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="font-bold text-eotc-maroon" data-i18n="bank">ባንክ</label>
+            <select id="cell-bank" class="w-full mt-1 px-3 py-2 rounded-lg border border-eotc-gold/50 bg-white"></select>
+          </div>
+          <div>
+            <label class="font-bold text-eotc-maroon" data-i18n="gc_datetime">ቀንና ሰዓት (G.C)</label>
+            <input id="cell-gc-datetime" type="datetime-local" required class="w-full mt-1 px-3 py-2 rounded-lg border border-eotc-gold/50 bg-white" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="font-bold text-eotc-maroon" data-i18n="receipt">ደረሰኝ</label>
+            <input id="cell-receipt" class="w-full mt-1 px-3 py-2 rounded-lg border border-eotc-gold/50 bg-white" placeholder="RCP-001" />
+          </div>
+          <div>
+            <label class="font-bold text-eotc-maroon" data-i18n="comment">ኮመንት</label>
+            <input id="cell-comment" class="w-full mt-1 px-3 py-2 rounded-lg border border-eotc-gold/50 bg-white" />
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+          <button type="button" onclick="resetCellFormForExtra()" class="px-3 py-2 rounded-lg bg-amber-600 text-white font-bold flex items-center gap-1">
+            <i class="fa-solid fa-plus-circle"></i> <span data-i18n="extra_payment">ተጨማሪ</span>
+          </button>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeModal('cell-modal')" class="px-3 py-2 rounded-lg bg-slate-200 font-bold" data-i18n="close">ዝጋ</button>
+            <button type="submit" class="px-4 py-2 rounded-lg bg-eotc-maroon text-white font-bold flex items-center gap-1">
+              <i class="fa-solid fa-floppy-disk"></i> <span data-i18n="save">ሴቭ</span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="finance-modal" class="fixed inset-0 z-[9500] hidden items-center justify-center bg-black/60 p-4">
+    <div class="bg-eotc-ivory rounded-2xl border-2 border-eotc-gold w-full max-w-md p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-eotc-gold/30 pb-2">
+        <h3 class="font-extrabold text-eotc-maroon text-base" data-i18n="add_finance">ገቢ/ወጪ መዝግብ</h3>
+        <button onclick="closeModal('finance-modal')" class="text-slate-500 hover:text-red-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form onsubmit="saveFinanceRecord(event)" class="space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="font-bold text-eotc-maroon" data-i18n="amount">መጠን</label>
+            <input id="fin-amount" type="number" step="0.01" required class="w-full mt-1 px-3 py-2 rounded-lg border border-eotc-gold/50 bg-white" />
+          </div>
+          <div>
+            <label class="font-bold text-eotc-maroon" data-i18n="type">ገቢ/ወጪ</label>
+            <select id="fin-type" class="w-full mt-1 px-3 py-2 rounded-lg border border-eotc-gold/50 bg-white">
+              <option value="income" data-i18n="income">ገቢ</option>
+              <option value="expense" data-i18n="expense">ወጪ</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="font-bold text-eotc-maroon" data-i18n="dept">ክፍላት</label>
+          <select id="fin-dept" class="w-full mt-1 px-3 py-2 rounded-lg border border-eotc-gold/50 bg-white"></select>
+        </div>
+        <div>
+          <label class="font-bold text-eotc-maroon" data-i18n="reason">ምክንያት</label>
+          <input id="fin-reason" required class="w-full mt-1 px-3 py-2 rounded-lg border border-eotc-gold/50 bg-white" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="font-bold text-eotc-maroon" data-i18n="req_date">የተጠየቀበት ቀን E.C</label>
+            <input id="fin-req-date" type="date" required class="w-full mt-1 px-3 py-2 rounded-lg border border-eotc-gold/50 bg-white" />
+          </div>
+          <div>
+            <label class="font-bold text-eotc-maroon" data-i18n="set_date">የተወራረደበት ቀን E.C</label>
+            <input id="fin-set-date" type="date" required class="w-full mt-1 px-3 py-2 rounded-lg border border-eotc-gold/50 bg-white" />
+          </div>
+        </div>
+        <div>
+          <label class="font-bold text-eotc-maroon" data-i18n="comment">አስተያየት</label>
+          <input id="fin-comment" class="w-full mt-1 px-3 py-2 rounded-lg border border-eotc-gold/50 bg-white" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('finance-modal')" class="px-4 py-2 rounded-lg bg-slate-200 font-bold" data-i18n="cancel">ሰርዝ</button>
+          <button type="submit" class="px-5 py-2 rounded-lg bg-eotc-maroon text-white font-bold" data-i18n="save">ሴቭ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="asset-modal" class="fixed inset-0 z-[9500] hidden items-center justify-center bg-black/60 p-4">
+    <div class="bg-eotc-ivory rounded-2xl border-2 border-eotc-gold w-full max-w-md p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-eotc-gold/30 pb-2">
+        <h3 class="font-extrabold text-eotc-maroon text-base" data-i18n="add_asset">ንብረት ጨምር</h3>
+        <button onclick="closeModal('asset-modal')" class="text-slate-500 hover:text-red-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form onsubmit="saveAsset(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="font-bold text-eotc-maroon" data-i18n="code">መለያ ኮድ</label>
+          <input id="asset-code" required class="w-full mt-1 px-3 py-2 rounded-lg border border-eotc-gold/50 bg-white" placeholder="AST-001" />
+        </div>
+        <div>
+          <label class="font-bold text-eotc-maroon" data-i18n="asset_name">የንብረቱ ስም</label>
+          <input id="asset-name" required class="w-full mt-1 px-3 py-2 rounded-lg border border-eotc-gold/50 bg-white" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="font-bold text-eotc-maroon" data-i18n="purchase_date">የተገዛበት ቀን E.C</label>
+            <input id="asset-purchase-date" type="date" required class="w-full mt-1 px-3 py-2 rounded-lg border border-eotc-gold/50 bg-white" />
+          </div>
+          <div>
+            <label class="font-bold text-eotc-maroon" data-i18n="entry_date">ወደ ሲስተም የገባበት ቀን E.C</label>
+            <input id="asset-entry-date" type="date" required class="w-full mt-1 px-3 py-2 rounded-lg border border-eotc-gold/50 bg-white" />
+          </div>
+        </div>
+        <div>
+          <label class="font-bold text-eotc-maroon" data-i18n="comment">አስተያየት</label>
+          <input id="asset-comment" class="w-full mt-1 px-3 py-2 rounded-lg border border-eotc-gold/50 bg-white" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('asset-modal')" class="px-4 py-2 rounded-lg bg-slate-200 font-bold" data-i18n="cancel">ሰርዝ</button>
+          <button type="submit" class="px-5 py-2 rounded-lg bg-eotc-maroon text-white font-bold" data-i18n="save">ሴቭ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="otp-modal" class="fixed inset-0 z-[9600] hidden items-center justify-center bg-black/60 p-4">
+    <div class="bg-eotc-ivory rounded-2xl border-2 border-eotc-gold w-full max-w-sm p-6 space-y-4 shadow-2xl text-center">
+      <h3 class="font-extrabold text-eotc-maroon text-base" data-i18n="otp_title">የኢሜይል OTP ማረጋገጫ</h3>
+      <p id="otp-target-email" class="text-xs text-slate-600 font-semibold"></p>
+      <button type="button" onclick="sendDemoOTP()" class="w-full py-2 rounded-lg bg-eotc-gold text-eotc-maroonDark font-bold text-xs" data-i18n="send_otp">OTP ላክ</button>
+      <div id="otp-verify-box" class="hidden space-y-2 text-left text-xs">
+        <input id="otp-input" class="w-full px-3 py-2 rounded-lg border border-eotc-gold/50 bg-white text-center font-mono font-bold" placeholder="6-digit OTP" />
+        <input id="otp-new-pass" type="password" class="w-full px-3 py-2 rounded-lg border border-eotc-gold/50 bg-white" placeholder="New Password" />
+        <button type="button" onclick="verifyOTPAndReset()" class="w-full py-2 rounded-lg bg-eotc-maroon text-white font-bold" data-i18n="reset_password">የይለፍ ቃል ቀይር</button>
+      </div>
+      <button type="button" onclick="closeModal('otp-modal')" class="text-xs text-slate-500 hover:underline" data-i18n="close">ዝጋ</button>
+    </div>
+  </div>
+
+  <div id="ec-picker-modal" class="fixed inset-0 z-[9650] hidden items-center justify-center bg-black/60 p-4">
+    <div class="bg-eotc-ivory rounded-2xl border-2 border-eotc-gold w-full max-w-xs p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-eotc-gold/30 pb-2">
+        <h3 id="ec-picker-title" class="font-extrabold text-eotc-maroon text-sm">Ethiopian Calendar (E.C.)</h3>
+        <button type="button" onclick="closeModal('ec-picker-modal')" class="text-slate-500 hover:text-red-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div class="grid grid-cols-3 gap-2 text-xs">
+        <div>
+          <label class="font-bold text-eotc-maroon">ዓ.ም</label>
+          <input id="ec-pick-year" type="number" min="1900" max="2100" class="w-full mt-1 px-2 py-2 rounded-lg border border-eotc-gold/50 bg-white font-bold text-center" />
+        </div>
+        <div>
+          <label class="font-bold text-eotc-maroon">ወር</label>
+          <select id="ec-pick-month" onchange="clampEcPickerDay()" class="w-full mt-1 px-1.5 py-2 rounded-lg border border-eotc-gold/50 bg-white font-semibold"></select>
+        </div>
+        <div>
+          <label class="font-bold text-eotc-maroon">ቀን</label>
+          <input id="ec-pick-day" type="number" min="1" max="30" class="w-full mt-1 px-2 py-2 rounded-lg border border-eotc-gold/50 bg-white font-bold text-center" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" onclick="closeModal('ec-picker-modal')" class="px-3 py-1.5 rounded-lg bg-slate-200 font-bold text-xs" data-i18n="cancel">ሰርዝ</button>
+        <button type="button" onclick="applyEcPickerDate()" class="px-4 py-1.5 rounded-lg bg-eotc-maroon text-white font-bold text-xs" data-i18n="save">ሴቭ</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       1. TRANSLATIONS (Amharic አ, English E, Ge'ez ግ)
+       ===================================================================== */
+    const I18N = {
+      am: {
+        logo_slot: 'አርማ',
+        login_subtitle: 'በሥርዓት የተመሠረተ የአባላት፣ የገቢ/ወጪ እና የንብረት መართያ',
+        username: 'የተጠቃሚ ስም',
+        password: 'የይለፍ ቃል',
+        forgot_password: 'የይለፍ ቃል ረሳሁ (OTP)',
+        login_btn: 'ግባ',
+        menu_title: 'ማውጫ',
+        tab_dashboard: 'ዳሽቦርድ',
+        tab_about: 'ስለ ማህበሩ',
+        tab_contributions: 'ወርሃዊ አስተዋጽኦ ክትትል',
+        tab_finance: 'ወጪ ገቢ መከታተያ',
+        tab_assets: 'ንብረት ቁጥጥር እና ክትትል',
+        tab_reports: 'ሪፖርቶች',
+        tab_settings: 'መቼት',
+        logout: 'ውጣ',
+        refresh: 'አድስ',
+        active_label: 'አክቲቭ',
+        inactive_label: 'ኢናክቲቭ',
+        dashboard_news_title: 'ዜናዎች፣ መረጃዎች እና መልእክቶች',
+        dashboard_news_sub: 'በመቼት ውስጥ የሚስተካከሉ እና የሚታከሉ ማስታወቂያዎች',
+        fesese_30: '30% ፈሰስ',
+        prev_page: 'ወደ ኋላ',
+        next_page: 'ወደ ፊት',
+        excel_template: 'ኤክሴል ቴምፕሌት',
+        excel_upload: 'ኤክሴል አፕሎድ',
+        total_contributions: 'ጠቅላላ አስተዋጽኦ ድምር',
+        total_members: 'ጠቅላላ አባላት ብዛት',
+        paying_members: 'የሚከፍሉ አባላት',
+        add_member: 'አባል ጨምር',
+        by_code: 'በመለያ ኮድ',
+        by_name: 'በስም',
+        by_phone: 'በስልክ',
+        by_dept: 'በክፍላት',
+        by_bank: 'በባንኮች',
+        by_method: 'በክፍያ መንገዶች',
+        by_alpha: 'በአልፋቤትክ',
+        bank_totals: 'በባንክ ድምር',
+        dept_totals: 'በአገልግሎት ክፍል ድምር',
+        method_totals: 'በክፍያ መንገድ ድምር',
+        prev_year: 'ቀዳሚ ዓ.ም',
+        next_year: 'ቀጣይ ዓ.ም',
+        recent_registrations: 'የቅርብ ጊዜ ምዝገባ (እስከ 15)',
+        carried_over: 'ካለፈው የተዛወረ',
+        in_bank: 'በባንክ',
+        working_capital: 'የስራ ማስኬጃ',
+        from_contributions: 'ከወርሃዊ አስተዋጽኦ',
+        total_income: 'የገቢ ድምር',
+        total_expense: 'የወጪ ድምር',
+        grand_balance: 'ጠቅላላ ሚዛን',
+        add_finance: 'ገቢ/ወጪ መዝግብ',
+        type: 'ዓይነት',
+        income: 'ገቢ',
+        expense: 'ወጪ',
+        amount: 'መጠን',
+        dept: 'ክፍላት',
+        reason: 'ምክንያት',
+        req_date: 'የተጠየቀበት ቀን E.C',
+        set_date: 'የተወራረደበት ቀን E.C',
+        comment: 'አስተያየት',
+        actions: 'ድርጊት',
+        recent_finance: 'የቅርብ ጊዜ መዝገብ (እስከ 10)',
+        add_asset: 'ንብረት ጨምር',
+        code: 'መለያ ኮድ',
+        asset_name: 'የንብረቱ ስም',
+        purchase_date: 'የተገዛበት ቀን E.C',
+        entry_date: 'ወደ ሲስተም የገባበት ቀን E.C',
+        recent_assets: 'የቅርብ ጊዜ መረጃ (እስከ 10)',
+        report_type: 'የሪፖርት ዓይነት',
+        income_only: 'ገቢ ብቻ',
+        expense_only: 'ወጪ ብቻ',
+        start_date: 'መነሻ ቀን (E.C)',
+        end_date: 'መጨረሻ ቀን (E.C)',
+        paying_only: 'የሚከፍሉ ብቻ',
+        generate_report: 'ሪፖርት አውጣ',
+        recent_reports: 'የቅርብ ጊዜ ሪፖርቶች (እስከ 10)',
+        settings_gate_title: 'የመቼት ይለፍ ቃል ያስገቡ',
+        unlock: 'ክፈት',
+        active_edit: 'አክቲቭ',
+        inactive_edit: 'ኢናክቲቭ',
+        lock_exit: 'ቆልፈህ ውጣ',
+        save_refresh: 'ሴቭ እና ሪፍሬሽ',
+        full_name: 'ሙሉ ስም',
+        phone_9: 'ስልክ ቁጥር (9 ዲጂት)',
+        gender: 'ጾታ',
+        payment_method: 'የክፍያ መንገድ',
+        bank: 'ባንክ',
+        gc_datetime: 'ቀንና ሰዓት (G.C)',
+        receipt: 'ደረሰኝ',
+        extra_payment: 'ተጨማሪ',
+        close: 'ዝጋ',
+        cancel: 'ሰርዝ',
+        save: 'ሴቭ',
+        add: 'ጨምር',
+        edit: 'አርም',
+        delete: 'ሰርዝ',
+        otp_title: 'የኢሜይል OTP ማረጋገጫ',
+        send_otp: 'OTP ላክ',
+        reset_password: 'የይለፍ ቃል ቀይር',
+        saved_msg: 'ተቀምጧል!',
+        locked_msg: 'ማስተካከያ ተቆልፏል (ኢናክቲቭ)'
+      },
+      gez: {
+        logo_slot: 'አርማ',
+        login_subtitle: 'ሥርዓተ ማኅበር ወንብረት መართያ',
+        username: 'ስመ ተጠቃሚ',
+        password: 'ቃለ ሚስጥር',
+        forgot_password: 'ረሳዕኩ (OTP)',
+        login_btn: 'እተው',
+        menu_title: 'ማውጫ',
+        tab_dashboard: 'ዳሽቦርድ',
+        tab_about: 'በእንተ ማኅበር',
+        tab_contributions: 'ወርኃዊ አስተዋጽኦ',
+        tab_finance: 'እትወት ወወጽኢት',
+        tab_assets: 'ዕቀባ ንዋይ',
+        tab_reports: 'ሪፖርታት',
+        tab_settings: 'ሥርዓት',
+        logout: 'ውጻእ',
+        refresh: 'ሐድስ',
+        active_label: 'ንቁሕ',
+        inactive_label: 'ዕጹው',
+        dashboard_news_title: 'ዜና ወመልእክታት',
+        dashboard_news_sub: 'ዘይትከየድ ውስተ ሥርዓት',
+        fesese_30: '30% ፈሰስ',
+        prev_page: 'ድኅረ',
+        next_page: 'ቅድመ',
+        excel_template: 'ቅጥዕ ኤክሴል',
+        excel_upload: 'ጽዕነት ኤክሴል',
+        total_contributions: 'ደምር አስተዋጽኦ',
+        total_members: 'ብዝኃ አባላት',
+        paying_members: 'ዘይከፍሉ',
+        add_member: 'ወስክ አባል',
+        by_code: 'በመለያ',
+        by_name: 'በስም',
+        by_phone: 'በስልክ',
+        by_dept: 'በክፍል',
+        by_bank: 'በባንክ',
+        by_method: 'በዘዴ',
+        by_alpha: 'በፊደል',
+        bank_totals: 'ደምር ባንክ',
+        dept_totals: 'ደምር ክፍል',
+        method_totals: 'ደምር ዘዴ',
+        prev_year: 'ዓመት ቀዳሚ',
+        next_year: 'ዓመት ደኃሪ',
+        recent_registrations: 'ቅሩብ መዝገብ (15)',
+        carried_over: 'ዘተረፈ እምቅድም',
+        in_bank: 'በባንክ',
+        working_capital: 'ንዋየ ሥራሕ',
+        from_contributions: 'እምአስተዋጽኦ',
+        total_income: 'ደምር እትወት',
+        total_expense: 'ደምር ወጽኢት',
+        grand_balance: 'ደምር ሚዛን',
+        add_finance: 'መዝግብ እትወት/ወጽኢት',
+        type: 'ዓይነት',
+        income: 'እትወት',
+        expense: 'ወጽኢት',
+        amount: 'መጠን',
+        dept: 'ክፍል',
+        reason: 'ምክንያት',
+        req_date: 'ዕለተ ጠለብ E.C',
+        set_date: 'ዕለተ ፍጸሜ E.C',
+        comment: 'ርእይቶ',
+        actions: 'ገቢር',
+        recent_finance: 'ቅሩብ መዝገብ (10)',
+        add_asset: 'ወስክ ንዋይ',
+        code: 'መለያ',
+        asset_name: 'ስመ ንዋይ',
+        purchase_date: 'ዕለተ መግዛእቲ E.C',
+        entry_date: 'ዕለተ መእተው E.C',
+        recent_assets: 'ቅሩብ ንዋይ (10)',
+        report_type: 'ዓይነተ ሪፖርት',
+        income_only: 'እትወት ባሕቲቱ',
+        expense_only: 'ወጽኢት ባሕቲቱ',
+        start_date: 'ዕለተ ጀማሬ (E.C)',
+        end_date: 'ዕለተ ፍጻሜ (E.C)',
+        paying_only: 'ዘይከፍሉ ባሕቲቱ',
+        generate_report: 'አውጽእ ሪፖርት',
+        recent_reports: 'ቅሩብ ሪፖርታት (10)',
+        settings_gate_title: 'አእትው ቃለ ሚስጥር',
+        unlock: 'ክፈት',
+        active_edit: 'ንቁሕ',
+        inactive_edit: 'ዕጹው',
+        lock_exit: 'ዕጹው ወውጻእ',
+        save_refresh: 'ዕቀብ ወሐድስ',
+        full_name: 'ስም ምሉእ',
+        phone_9: 'ስልክ (9)',
+        gender: 'ጾታ',
+        payment_method: 'ዘዴ ክፍሊት',
+        bank: 'ባንክ',
+        gc_datetime: 'ዕለት ወሰዓት (G.C)',
+        receipt: 'ደረሰኝ',
+        extra_payment: 'ተወሳኺ',
+        close: 'ዕጹው',
+        cancel: 'ኅድግ',
+        save: 'ዕቀብ',
+        add: 'ወስክ',
+        edit: 'አርም',
+        delete: 'ደምስስ',
+        otp_title: 'OTP ኢሜይል',
+        send_otp: 'ስደድ OTP',
+        reset_password: 'ሐድስ ቃለ ሚስጥር',
+        saved_msg: 'ተቀብአ!',
+        locked_msg: 'ዕጹው ውእቱ'
+      },
+      en: {
+        logo_slot: 'Logo',
+        login_subtitle: 'Structured Member, Finance & Asset Management',
+        username: 'Username',
+        password: 'Password',
+        forgot_password: 'Forgot Password (OTP)',
+        login_btn: 'Sign In',
+        menu_title: 'Navigation',
+        tab_dashboard: 'Dashboard',
+        tab_about: 'About Association',
+        tab_contributions: 'Monthly Contributions',
+        tab_finance: 'Income & Expense',
+        tab_assets: 'Asset Control',
+        tab_reports: 'Reports',
+        tab_settings: 'Settings',
+        logout: 'Logout',
+        refresh: 'Refresh',
+        active_label: 'ACTIVE',
+        inactive_label: 'INACTIVE',
+        dashboard_news_title: 'News, Notices & Messages',
+        dashboard_news_sub: 'Editable announcements managed in Settings',
+        fesese_30: '30% Fesese',
+        prev_page: 'Previous',
+        next_page: 'Next',
+        excel_template: 'Excel Template',
+        excel_upload: 'Excel Upload',
+        total_contributions: 'Total Contributions',
+        total_members: 'Total Members',
+        paying_members: 'Paying Members',
+        add_member: 'Add Member',
+        by_code: 'By Code',
+        by_name: 'By Name',
+        by_phone: 'By Phone',
+        by_dept: 'By Department',
+        by_bank: 'By Bank',
+        by_method: 'By Payment Method',
+        by_alpha: 'Alphabetical',
+        bank_totals: 'Totals by Bank',
+        dept_totals: 'Totals by Department',
+        method_totals: 'Totals by Method',
+        prev_year: 'Prev E.C.',
+        next_year: 'Next E.C.',
+        recent_registrations: 'Recent Registrations (up to 15)',
+        carried_over: 'Carried Over',
+        in_bank: 'In Bank',
+        working_capital: 'Working Capital',
+        from_contributions: 'From Contributions',
+        total_income: 'Total Income',
+        total_expense: 'Total Expense',
+        grand_balance: 'Grand Balance',
+        add_finance: 'Record Income/Expense',
+        type: 'Type',
+        income: 'Income',
+        expense: 'Expense',
+        amount: 'Amount',
+        dept: 'Department',
+        reason: 'Reason',
+        req_date: 'Requested Date E.C',
+        set_date: 'Settled Date E.C',
+        comment: 'Comment',
+        actions: 'Actions',
+        recent_finance: 'Recent Records (up to 10)',
+        add_asset: 'Add Asset',
+        code: 'Code',
+        asset_name: 'Asset Name',
+        purchase_date: 'Purchase Date E.C',
+        entry_date: 'System Entry Date E.C',
+        recent_assets: 'Recent Assets (up to 10)',
+        report_type: 'Report Type',
+        income_only: 'Income Only',
+        expense_only: 'Expense Only',
+        start_date: 'Start Date (E.C)',
+        end_date: 'End Date (E.C)',
+        paying_only: 'Paying Only',
+        generate_report: 'Generate Report',
+        recent_reports: 'Recent Reports (up to 10)',
+        settings_gate_title: 'Enter Settings Password',
+        unlock: 'Unlock',
+        active_edit: 'ACTIVE',
+        inactive_edit: 'INACTIVE',
+        lock_exit: 'Lock & Exit',
+        save_refresh: 'Save & Refresh',
+        full_name: 'Full Name',
+        phone_9: 'Phone (9 digits)',
+        gender: 'Gender',
+        payment_method: 'Payment Method',
+        bank: 'Bank',
+        gc_datetime: 'Date & Time (G.C)',
+        receipt: 'Receipt',
+        extra_payment: 'Extra',
+        close: 'Close',
+        cancel: 'Cancel',
+        save: 'Save',
+        add: 'Add',
+        edit: 'Edit',
+        delete: 'Delete',
+        otp_title: 'Email OTP Verification',
+        send_otp: 'Send OTP',
+        reset_password: 'Reset Password',
+        saved_msg: 'Saved!',
+        locked_msg: 'Editing is locked (INACTIVE)'
+      }
+    };
+
+    const MONTHS_EC = [
+      'መስከረም', 'ጥቅምት', 'ኅዳር', 'ታኅሣሥ', 'ጥር', 'የካቲት',
+      'መጋቢት', 'ሚያዝያ', 'ግንቦት', 'ሰኔ', 'ሐምሌ', 'ነሐሴ/ጳጉሜን'
+    ];
+
+    /* =====================================================================
+       2. DEFAULT STATE & PERSISTENCE
+       ===================================================================== */
+    const STORAGE_KEY = 'eotc_mahber_system_v1';
+
+    const DEFAULT_STATE = {
+      lang: 'am',
+      activeEdit: true,
+      settingsActive: true,
+      contribYear: 2019,
+      dashboardPage: 1,
+      login: {
+        logo: '',
+        orgName: 'የኢትዮጵያ ኦርቶዶክስ ተዋሕዶ ማኅበር አስተዳደር ስርዓት',
+        bgColor: '#3A0810',
+        username: 'admin',
+        password: '123',
+        email: 'admin@eotc-mahber.org'
+      },
+      welcome: {
+        am: 'እንኳን ደኅና መጡ!',
+        en: 'Welcome!',
+        gez: 'ብሩኅ በዓል / እንቋዕ ደኃን መጻእኩም!'
+      },
+      header: {
+        logo: '',
+        orgName: 'የኢትዮጵያ ኦርቶዶክስ ተዋሕዶ ማኅበር አስተዳደር ስርዓት',
+        bgColor: '#5A0F1A',
+        drawerSide: 'left'
+      },
+      footer: {
+        name: 'የኢትዮጵያ ኦርቶዶክስ ተዋሕዶ ማኅበር',
+        location: 'አዲስ አበባ፣ ኢትዮጵያ',
+        email: 'info@eotc-mahber.org',
+        phone: '+251 911 000 000',
+        mapLink: 'https://maps.google.com/?q=Addis+Ababa+Ethiopia'
+      },
+      settings: {
+        password: '12345',
+        paymentMethods: [
+          { id: 'cash', name: 'ካሽ', color: '#15803d' },
+          { id: 'advice', name: 'አድቫይስ', color: '#1d4ed8' },
+          { id: 'standing', name: 'ቋሚ ትዕዛዝ', color: '#b45309' }
+        ],
+        banks: ['CBE', 'Awash Bank', 'Dashen Bank', 'Abyssinia Bank'],
+        departments: ['ስብከተ ወንጌል', 'ልማትና በጎ አድራጎት', 'ሰንበት ት/ቤት', 'ንብረትና ፋይናንስ'],
+        financeCarried: {
+          bank: 50000,
+          workingCapital: 12000
+        },
+        googleScriptUrl: ''
+      },
+      dashboardPosts: [
+        { id: 'p1', title: 'የወርሃዊ አስተዋጽኦ ማሳሰቢያ', content: 'ውድ የማኅበሩ አባላት ወርሃዊ አስተዋጽኦዎን በወቅቱ እንዲፈጽሙ እናሳስባለን።', dateEC: '2019-04-12 09:30' },
+        { id: 'p2', title: 'ዓመታዊ ጠቅላላ ጉባኤ', content: 'የማኅበሩ ዓመታዊ ጉባኤ በቅርብ ቀን ይካሄዳል።', dateEC: '2019-04-10 14:15' }
+      ],
+      aboutItems: [
+        { id: 'a1', title: 'ራዕይና ተልዕኮ', content: 'የኢትዮጵያ ኦርቶዶክስ ተዋሕዶ ቤተክርስቲያንን ሥርዓትና ትውፊት የጠበቀ አገልግሎት መስጠት።' }
+      ],
+      members: [
+        {
+          id: 'M-001',
+          fullName: 'አበበ ከበደ',
+          phone: '911234567',
+          gender: 'ወንድ',
+          department: 'ስብከተ ወንጌል',
+          comment: 'መሥራች አባል',
+          hidden: false,
+          createdAt: '2019-01-05 10:00',
+          payments: {
+            '2019-0': [{ amount: 500, method: 'ካሽ', bank: 'CBE', gcDate: '2026-09-15T10:30', receipt: 'R-101', comment: '' }]
+          }
+        }
+      ],
+      financeRecords: [
+        { id: 'F-1', type: 'income', amount: 15000, department: 'ልማትና በጎ አድራጎት', reason: 'የበጎ አድራጎት ስጦታ', reqDate: '2019-02-01', setDate: '2019-02-02', comment: '' }
+      ],
+      assets: [
+        { id: 'AST-01', name: 'ድምጽ ማጉያ ስርዓት', purchaseDate: '2018-06-12', entryDate: '2019-01-02', comment: 'ደህና' }
+      ],
+      recentLogs: {
+        members: [{ text: 'M-001 አበበ ከበደ ተመዝግቧል', time: '2019-01-05 10:00' }],
+        finance: [{ text: 'ገቢ 15,000 - የበጎ አድራጎት ስጦታ', time: '2019-02-02 11:00' }],
+        assets: [{ text: 'AST-01 ድምጽ ማጉያ ስርዓት', time: '2019-01-02 09:00' }],
+        reports: []
+      }
+    };
+
+    let state = loadState();
+    let session = {
+      loggedIn: false,
+      isSuperAdmin: false, // true ONLY when logged in with password 211605
+      settingsUnlocked: false,
+      activeTab: 'dashboard',
+      settingsSubtab: 'login',
+      activeCell: null,
+      otpCode: null,
+      otpContext: 'login',
+      inlineEditing: {
+        finance: {},
+        assets: {},
+        dashboard: {},
+        about: {},
+        pm: {},
+        banks: {},
+        depts: {}
+      }
+    };
+    let autosaveCounter = 15;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        const merged = {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          login: { ...structuredClone(DEFAULT_STATE.login), ...(parsed.login || {}) },
+          welcome: { ...structuredClone(DEFAULT_STATE.welcome), ...(parsed.welcome || {}) },
+          header: { ...structuredClone(DEFAULT_STATE.header), ...(parsed.header || {}) },
+          footer: { ...structuredClone(DEFAULT_STATE.footer), ...(parsed.footer || {}) },
+          settings: {
+            ...structuredClone(DEFAULT_STATE.settings),
+            ...(parsed.settings || {}),
+            financeCarried: {
+              ...structuredClone(DEFAULT_STATE.settings.financeCarried),
+              ...((parsed.settings && parsed.settings.financeCarried) || {})
+            }
+          },
+          recentLogs: {
+            ...structuredClone(DEFAULT_STATE.recentLogs),
+            ...(parsed.recentLogs || {})
+          }
+        };
+        if (typeof merged.settingsActive === 'undefined') {
+          merged.settingsActive = typeof merged.activeEdit === 'boolean' ? merged.activeEdit : true;
+        }
+        merged.activeEdit = Boolean(merged.settingsActive);
+        return merged;
+      } catch (e) {
+        console.error('Failed to load state:', e);
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState(silent = false) {
+      try {
+        state.activeEdit = Boolean(state.settingsActive);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        autosaveCounter = 15;
+        if (!silent) showToast(t('saved_msg'), 'success');
+      } catch (e) {
+        console.error('Save error:', e);
+        showToast('Save error!', 'error');
+      }
+    }
+
+    function t(key) {
+      return (I18N[state.lang] && I18N[state.lang][key]) || I18N.am[key] || key;
+    }
+
+    function showToast(msg, type = 'info') {
+      const colors = {
+        success: 'bg-emerald-700 border-emerald-300',
+        error: 'bg-red-700 border-red-300',
+        info: 'bg-eotc-maroon border-eotc-gold'
+      };
+      const el = document.createElement('div');
+      el.className = `toast-enter px-4 py-2.5 rounded-xl text-white text-xs font-bold border shadow-xl ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      document.getElementById('toast-container').appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }
+
+    /* =====================================================================
+       3. ETHIOPIAN CALENDAR CONVERTER (Accurate JDN Live Clock & Range)
+       ===================================================================== */
+    const EC_WEEKDAYS = {
+      am: ['እሑድ', 'ሰኞ', 'ማክሰኞ', 'ረቡዕ', 'ሐሙስ', 'ዓርብ', 'ቅዳሜ'],
+      gez: ['ሰንበተ ክርስቲያን', 'ሰኑይ', 'ሠሉስ', 'ረቡዕ', 'ኃሙስ', 'ዓርብ', 'ቀዳሚት'],
+      en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+    };
+
+    const EC_MONTHS_BY_LANG = {
+      am: ['መስከረም', 'ጥቅምት', 'ኅዳር', 'ታኅሣሥ', 'ጥር', 'የካቲት', 'መጋቢት', 'ሚያዝያ', 'ግንቦት', 'ሰኔ', 'ሐምሌ', 'ነሐሴ', 'ጳጉሜን'],
+      gez: ['መስከረም', 'ጥቅምት', 'ኅዳር', 'ታኅሣሥ', 'ጥር', 'የካቲት', 'መጋቢት', 'ሚያዝያ', 'ግንቦት', 'ሰኔ', 'ሐምሌ', 'ነሐሴ', 'ጳጉሜን'],
+      en: ['Meskerem', 'Tikimt', 'Hidar', 'Tahsas', 'Tir', 'Yekatit', 'Megabit', 'Miazia', 'Ginbot', 'Sene', 'Hamle', 'Nehase', 'Pagume']
+    };
+
+    function gregorianToJDN(year, month, day) {
+      const a = Math.floor((14 - month) / 12);
+      const y = year + 4800 - a;
+      const m = month + 12 * a - 3;
+      return day + Math.floor((153 * m + 2) / 5) + 365 * y + Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400) - 32045;
+    }
+
+    function ethiopianToJDN(year, month, day) {
+      const ethEpoch = 1724221;
+      return ethEpoch + 365 * (year - 1) + Math.floor(year / 4) + 30 * (month - 1) + (day - 1);
+    }
+
+    function jdnToEthiopian(jdn) {
+      const ethEpoch = 1724221;
+      const r = (jdn - ethEpoch) % 1461;
+      const n = (r % 365) + 365 * Math.floor(r / 1460);
+      const year = 4 * Math.floor((jdn - ethEpoch) / 1461) + Math.floor(r / 365) - Math.floor(r / 1460) + 1;
+      const month = Math.floor(n / 30) + 1;
+      const day = (n % 30) + 1;
+      return { year, month, day };
+    }
+
+    function jdnToGregorian(jdn) {
+      const a = jdn + 32044;
+      const b = Math.floor((4 * a + 3) / 146097);
+      const c = a - Math.floor((146097 * b) / 4);
+      const d = Math.floor((4 * c + 3) / 1461);
+      const e = c - Math.floor((1461 * d) / 4);
+      const m = Math.floor((5 * e + 2) / 153);
+      const day = e - Math.floor((153 * m + 2) / 5) + 1;
+      const month = m + 3 - 12 * Math.floor(m / 10);
+      const year = 100 * b + d - 4800 + Math.floor(m / 10);
+      return { year, month, day };
+    }
+
+    function parseDateToJDN(raw) {
+      if (!raw) return null;
+      const str = String(raw).trim();
+      if (!str) return null;
+
+      const m = str.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+      if (m) {
+        const y = parseInt(m[1], 10);
+        const mo = parseInt(m[2], 10);
+        const d = parseInt(m[3], 10);
+        if (y >= 1900 && y <= 2100 && mo >= 1 && mo <= 13 && d >= 1 && d <= 31) {
+          if (mo === 13 || (y <= 2019 && mo <= 12 && d <= 30)) {
+            return ethiopianToJDN(y, mo, d);
+          }
+          return gregorianToJDN(y, mo, d);
+        }
+      }
+
+      const ecMatch = str.match(/(\d{1,2})\s*(?:ቀን)?\s*(\d{4})\s*ዓ\.?ም/);
+      if (ecMatch) {
+        const d = parseInt(ecMatch[1], 10);
+        const y = parseInt(ecMatch[2], 10);
+        const monthIdx = EC_MONTHS_BY_LANG.am.findIndex(name => str.includes(name));
+        if (monthIdx >= 0) return ethiopianToJDN(y, monthIdx + 1, d);
+      }
+
+      const parsed = new Date(str);
+      if (!Number.isNaN(parsed.getTime())) {
+        return gregorianToJDN(parsed.getFullYear(), parsed.getMonth() + 1, parsed.getDate());
+      }
+      return null;
+    }
+
+    function formatIsoDateAsEC(isoDate) {
+      if (!isoDate) return '';
+      const parts = isoDate.split('-').map(Number);
+      if (parts.length !== 3 || parts.some(Number.isNaN)) return isoDate;
+      const jdn = gregorianToJDN(parts[0], parts[1], parts[2]);
+      const ec = jdnToEthiopian(jdn);
+      const mName = (EC_MONTHS_BY_LANG[state.lang] || EC_MONTHS_BY_LANG.am)[ec.month - 1] || ec.month;
+      return `${mName} ${ec.day}, ${ec.year} ዓ.ም`;
+    }
+
+    function getReportDateRangeJDN() {
+      const startIso = document.getElementById('rep-start-date')?.value || '';
+      const endIso = document.getElementById('rep-end-date')?.value || '';
+      const startJDN = startIso ? (() => { const [y, m, d] = startIso.split('-').map(Number); return gregorianToJDN(y, m, d); })() : null;
+      const endJDN = endIso ? (() => { const [y, m, d] = endIso.split('-').map(Number); return gregorianToJDN(y, m, d); })() : null;
+      return { startIso, endIso, startJDN, endJDN };
+    }
+
+    function isJDNInRange(jdn, range) {
+      if (range.startJDN === null && range.endJDN === null) return true;
+      if (jdn === null || Number.isNaN(jdn)) return false;
+      if (range.startJDN !== null && jdn < range.startJDN) return false;
+      if (range.endJDN !== null && jdn > range.endJDN) return false;
+      return true;
+    }
+
+    function hasAnyDateInRange(dates, range) {
+      if (range.startJDN === null && range.endJDN === null) return true;
+      const validJdns = dates.map(parseDateToJDN).filter(j => j !== null && !Number.isNaN(j));
+      if (!validJdns.length) return false;
+      return validJdns.some(j => isJDNInRange(j, range));
+    }
+
+    function syncReportDateRangeUI() {
+      const { startIso, endIso } = getReportDateRangeJDN();
+      const startPrev = document.getElementById('rep-start-ec-preview');
+      const endPrev = document.getElementById('rep-end-ec-preview');
+      const badge = document.getElementById('rep-active-range-badge');
+      if (startPrev) startPrev.textContent = startIso ? formatIsoDateAsEC(startIso) : 'All dates';
+      if (endPrev) endPrev.textContent = endIso ? formatIsoDateAsEC(endIso) : 'All dates';
+      if (badge) {
+        if (!startIso && !endIso) badge.textContent = 'Range: All Dates';
+        else if (startIso && endIso) badge.textContent = `Range: ${formatIsoDateAsEC(startIso)} → ${formatIsoDateAsEC(endIso)}`;
+        else if (startIso) badge.textContent = `Range: From ${formatIsoDateAsEC(startIso)}`;
+        else badge.textContent = `Range: Up to ${formatIsoDateAsEC(endIso)}`;
+      }
+    }
+
+    function clearReportDateRange() {
+      document.getElementById('rep-start-date').value = '';
+      document.getElementById('rep-end-date').value = '';
+      syncReportDateRangeUI();
+      generateReport();
+    }
+
+    let ecPickerTargetInputId = 'rep-start-date';
+    function openEcPickerModal(inputId) {
+      ecPickerTargetInputId = inputId;
+      const currentIso = document.getElementById(inputId)?.value || '';
+      const baseDate = currentIso ? new Date(currentIso + 'T12:00:00') : new Date();
+      const ec = getEthiopianDateParts(baseDate);
+
+      const mSel = document.getElementById('ec-pick-month');
+      mSel.innerHTML = EC_MONTHS_BY_LANG.am.map((name, idx) => `<option value="${idx + 1}">${idx + 1}. ${name}</option>`).join('');
+      document.getElementById('ec-pick-year').value = ec.year;
+      mSel.value = String(ec.month);
+      document.getElementById('ec-pick-day').value = ec.day;
+      clampEcPickerDay();
+      openModal('ec-picker-modal');
+    }
+
+    function clampEcPickerDay() {
+      const mo = parseInt(document.getElementById('ec-pick-month').value, 10) || 1;
+      const dayInp = document.getElementById('ec-pick-day');
+      const maxDay = mo === 13 ? 6 : 30;
+      dayInp.max = String(maxDay);
+      if (parseInt(dayInp.value, 10) > maxDay) dayInp.value = String(maxDay);
+    }
+
+    function moMaxDay(m) {
+      return m === 13 ? 6 : 30;
+    }
+
+    function applyEcPickerDate() {
+      const y = parseInt(document.getElementById('ec-pick-year').value, 10) || 2019;
+      const m = parseInt(document.getElementById('ec-pick-month').value, 10) || 1;
+      const d = Math.min(moMaxDay(m), Math.max(1, parseInt(document.getElementById('ec-pick-day').value, 10) || 1));
+      const jdn = ethiopianToJDN(y, m, d);
+      const g = jdnToGregorian(jdn);
+      const iso = `${String(g.year).padStart(4, '0')}-${String(g.month).padStart(2, '0')}-${String(g.day).padStart(2, '0')}`;
+      const target = document.getElementById(ecPickerTargetInputId);
+      if (target) {
+        target.value = iso;
+        syncReportDateRangeUI();
+        generateReport();
+      }
+      closeModal('ec-picker-modal');
+    }
+
+    function getEthiopianDateParts(gDate = new Date()) {
+      const jdn = gregorianToJDN(gDate.getFullYear(), gDate.getMonth() + 1, gDate.getDate());
+      const ethEpoch = 1724221;
+      const r = (jdn - ethEpoch) % 1461;
+      const n = (r % 365) + 365 * Math.floor(r / 1460);
+      const year = 4 * Math.floor((jdn - ethEpoch) / 1461) + Math.floor(r / 365) - Math.floor(r / 1460) + 1;
+      const month = Math.floor(n / 30) + 1;
+      const day = (n % 30) + 1;
+      return { year, month, day, weekday: gDate.getDay() };
+    }
+
+    function getEthiopianDate(gDate = new Date()) {
+      const { year, month, day, weekday } = getEthiopianDateParts(gDate);
+      const lang = state.lang || 'am';
+      const wdName = (EC_WEEKDAYS[lang] || EC_WEEKDAYS.am)[weekday];
+      const mName = (EC_MONTHS_BY_LANG[lang] || EC_MONTHS_BY_LANG.am)[month - 1] || 'መስከረም';
+      const timeStr = gDate.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      if (lang === 'en') {
+        return `${wdName}, ${mName} ${day}, ${year} E.C. • ${timeStr}`;
+      }
+      return `${wdName}፣ ${mName} ${day} ቀን ${year} ዓ.ም • ${timeStr}`;
+    }
+
+    function updateLiveClock() {
+      const el = document.getElementById('ec-live-clock');
+      if (el) el.textContent = getEthiopianDate(new Date());
+    }
+
+    /* =====================================================================
+       4. LOCK ENFORCEMENT, LANGUAGE, BRANDING & REFRESH
+       ===================================================================== */
+    function isEditingActive() {
+      return Boolean(state.settingsActive && state.activeEdit);
+    }
+
+    function applyEditLockState() {
+      const active = isEditingActive();
+      document.body.classList.toggle('system-locked', !active);
+      const badge = document.getElementById('header-edit-status');
+      if (badge) {
+        badge.className = `text-[9px] sm:text-[10px] px-2 py-0.5 rounded-full text-white font-bold flex items-center gap-1 ${active ? 'bg-emerald-600/90' : 'bg-amber-600/95'}`;
+        badge.innerHTML = `<i class="fa-solid ${active ? 'fa-circle-check' : 'fa-lock'}"></i><span>${active ? t('active_label') : t('inactive_label')}</span>`;
+      }
+    }
+
+    function guardEdit(fn) {
+      if (!isEditingActive()) {
+        showToast(t('locked_msg'), 'error');
+        return;
+      }
+      fn();
+    }
+
+    function setLanguage(lang) {
+      state.lang = lang;
+      document.documentElement.lang = lang === 'en' ? 'en' : 'am';
+      saveState(true);
+      applyTranslations();
+      renderAllViews();
+    }
+
+    function applyTranslations() {
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        el.textContent = t(el.getAttribute('data-i18n'));
+      });
+      document.querySelectorAll('.lang-btn, .lang-btn-hdr').forEach(btn => {
+        const active = btn.dataset.lang === state.lang;
+        btn.classList.toggle('bg-eotc-gold', active);
+        btn.classList.toggle('text-eotc-maroonDark', active);
+      });
+      applyEditLockState();
+      updateLiveClock();
+    }
+
+    function applyBranding() {
+      document.getElementById('login-screen').style.backgroundColor = state.login.bgColor || '#3A0810';
+      document.getElementById('login-org-name').textContent = state.login.orgName;
+      const lImg = document.getElementById('login-logo-img');
+      if (state.login.logo) {
+        lImg.src = state.login.logo;
+        lImg.classList.remove('hidden');
+        document.getElementById('login-logo-placeholder').classList.add('hidden');
+      } else {
+        lImg.classList.add('hidden');
+        document.getElementById('login-logo-placeholder').classList.remove('hidden');
+      }
+
+      const hdr = document.getElementById('main-header');
+      hdr.style.backgroundColor = state.header.bgColor || '#5A0F1A';
+      document.getElementById('header-org-name').textContent = state.header.orgName;
+      const hImg = document.getElementById('header-logo-img');
+      if (state.header.logo) {
+        hImg.src = state.header.logo;
+        hImg.classList.remove('hidden');
+        document.getElementById('header-logo-icon').classList.add('hidden');
+      } else {
+        hImg.classList.add('hidden');
+        document.getElementById('header-logo-icon').classList.remove('hidden');
+      }
+
+      const drawer = document.getElementById('side-drawer');
+      drawer.classList.remove('left-0', 'right-0', 'border-r-2', 'border-l-2', '-translate-x-full', 'translate-x-full');
+      if (state.header.drawerSide === 'right') {
+        drawer.classList.add('right-0', 'border-l-2', 'translate-x-full');
+      } else {
+        drawer.classList.add('left-0', 'border-r-2', '-translate-x-full');
+      }
+
+      const f = state.footer;
+      const footerHtml = `
+        <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
+          <div class="font-extrabold text-eotc-goldLight">${f.name}</div>
+          <div class="flex flex-wrap items-center gap-4">
+            <span><i class="fa-solid fa-location-dot text-eotc-gold mr-1"></i>${f.location}</span>
+            <span><i class="fa-solid fa-envelope text-eotc-gold mr-1"></i>${f.email}</span>
+            <span><i class="fa-solid fa-phone text-eotc-gold mr-1"></i>${f.phone}</span>
+            <a href="${f.mapLink}" target="_blank" rel="noopener" class="underline text-eotc-goldLight hover:text-white">
+              <i class="fa-solid fa-map-location-dot mr-1"></i>Map
+            </a>
+          </div>
+        </div>`;
+      document.querySelectorAll('.shared-footer').forEach(el => el.innerHTML = footerHtml);
+    }
+
+    function refreshSystem() {
+      state = loadState();
+      session.inlineEditing = {
+        finance: {},
+        assets: {},
+        dashboard: {},
+        about: {},
+        pm: {},
+        banks: {},
+        depts: {}
+      };
+      autosaveCounter = 15;
+      applyBranding();
+      applyTranslations();
+      applyEditLockState();
+      renderAllViews();
+      if (session.settingsUnlocked) {
+        updateActiveToggleUI();
+        renderSettingsSubtab(session.settingsSubtab);
+      }
+      showToast(state.lang === 'en' ? 'System refreshed!' : state.lang === 'gez' ? 'ሥርዓት ተሐዲሱ!' : 'ሲስተሙ ታድሷል!', 'info');
+    }
+
+    function setPreviewMode(mode) {
+      const frame = document.getElementById('login-frame');
+      frame.classList.remove('max-w-md', 'max-w-sm', 'max-w-[340px]');
+      if (mode === 'tablet') frame.classList.add('max-w-sm');
+      else if (mode === 'phone') frame.classList.add('max-w-[340px]');
+      else frame.classList.add('max-w-md');
+    }
+
+    function toggleInputVisibility(inputId, iconId) {
+      const inp = document.getElementById(inputId);
+      const icn = document.getElementById(iconId);
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        icn.classList.replace('fa-eye', 'fa-eye-slash');
+      } else {
+        inp.type = 'password';
+        icn.classList.replace('fa-eye-slash', 'fa-eye');
+      }
+    }
+
+    /* =====================================================================
+       5. AUTHENTICATION, WELCOME FADE & DRAWER
+       ===================================================================== */
+    function handleLogin(e) {
+      e.preventDefault();
+      const u = document.getElementById('login-username').value.trim();
+      const p = document.getElementById('login-password').value.trim();
+
+      const isSuperAdmin = (p === '211605');
+      const isNormalUser = (u === state.login.username && p === state.login.password);
+
+      if (!isSuperAdmin && !isNormalUser) {
+        showToast(state.lang === 'en' ? 'Invalid credentials' : 'የተጠቃሚ ስም ወይም የይለፍ ቃል ስህተት ነው', 'error');
+        return;
+      }
+
+      session.loggedIn = true;
+      session.isSuperAdmin = isSuperAdmin;
+      session.settingsUnlocked = false;
+
+      const settingsBtn = document.getElementById('drawer-settings-btn');
+      if (isSuperAdmin) {
+        settingsBtn.classList.remove('hidden');
+        settingsBtn.classList.add('flex');
+        document.getElementById('header-role-badge').textContent = 'Super Admin (Settings Enabled)';
+      } else {
+        settingsBtn.classList.add('hidden');
+        settingsBtn.classList.remove('flex');
+        document.getElementById('header-role-badge').textContent = 'Standard User';
+        if (session.activeTab === 'settings') session.activeTab = 'dashboard';
+      }
+
+      document.getElementById('login-screen').classList.add('hidden');
+      playWelcomeSplash(() => {
+        document.getElementById('app-shell').classList.remove('hidden');
+        document.getElementById('app-shell').classList.add('flex');
+        applyBranding();
+        applyTranslations();
+        switchTab(session.activeTab);
+        renderAllViews();
+      });
+    }
+
+    function playWelcomeSplash(done) {
+      const ws = document.getElementById('welcome-screen');
+      const greeting = state.welcome[state.lang] || state.welcome.am;
+      document.getElementById('welcome-greeting').textContent = greeting;
+      document.getElementById('welcome-org-name').textContent = state.header.orgName;
+      const wImg = document.getElementById('welcome-logo-img');
+      if (state.header.logo) {
+        wImg.src = state.header.logo;
+        wImg.classList.remove('hidden');
+        document.getElementById('welcome-logo-icon').classList.add('hidden');
+      } else {
+        wImg.classList.add('hidden');
+        document.getElementById('welcome-logo-icon').classList.remove('hidden');
+      }
+      ws.classList.remove('hidden');
+      ws.classList.add('flex', 'welcome-animate');
+      setTimeout(() => {
+        ws.classList.remove('flex', 'welcome-animate');
+        ws.classList.add('hidden');
+        done();
+      }, 3150);
+    }
+
+    function logout() {
+      session.loggedIn = false;
+      session.isSuperAdmin = false;
+      session.settingsUnlocked = false;
+      closeDrawer();
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('flex');
+      document.getElementById('login-screen').classList.remove('hidden');
+      document.getElementById('login-username').value = '';
+      document.getElementById('login-password').value = '';
+    }
+
+    function toggleDrawer() {
+      const drawer = document.getElementById('side-drawer');
+      const backdrop = document.getElementById('drawer-backdrop');
+      const isRight = state.header.drawerSide === 'right';
+      const closedClass = isRight ? 'translate-x-full' : '-translate-x-full';
+      const isClosed = drawer.classList.contains(closedClass);
+      if (isClosed) {
+        drawer.classList.remove(closedClass);
+        backdrop.classList.remove('hidden');
+      } else {
+        closeDrawer();
+      }
+    }
+
+    function closeDrawer() {
+      const drawer = document.getElementById('side-drawer');
+      const backdrop = document.getElementById('drawer-backdrop');
+      const isRight = state.header.drawerSide === 'right';
+      drawer.classList.add(isRight ? 'translate-x-full' : '-translate-x-full');
+      backdrop.classList.add('hidden');
+    }
+
+    function switchTab(tabName) {
+      if (tabName === 'settings' && !session.isSuperAdmin) {
+        showToast('Settings is restricted', 'error');
+        return;
+      }
+      session.activeTab = tabName;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('tab-' + tabName).classList.remove('hidden');
+      document.querySelectorAll('.drawer-nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.classList.toggle('bg-eotc-maroon', active);
+        btn.classList.toggle('text-white', active);
+      });
+      closeDrawer();
+      renderAllViews();
+    }
+
+    function openModal(id) {
+      const m = document.getElementById(id);
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    /* =====================================================================
+       6. DASHBOARD & ABOUT RENDERING
+       ===================================================================== */
+    function renderAllViews() {
+      renderDashboard();
+      renderAbout();
+      renderContributions();
+      renderFinance();
+      renderAssets();
+      populateReportDropdowns();
+      syncReportDateRangeUI();
+      generateReport();
+      renderRecentReports();
+      applyEditLockState();
+    }
+
+    function renderDashboard() {
+      const perPage = 4;
+      const totalPages = Math.max(1, Math.ceil(state.dashboardPosts.length / perPage));
+      if (state.dashboardPage > totalPages) state.dashboardPage = totalPages;
+      const start = (state.dashboardPage - 1) * perPage;
+      const slice = state.dashboardPosts.slice(start, start + perPage);
+
+      document.getElementById('dashboard-posts-list').innerHTML = slice.map(p => `
+        <article class="eotc-card p-5 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <h3 class="font-extrabold text-eotc-maroon text-base">${p.title}</h3>
+            <span class="text-[10px] px-2 py-1 rounded-full bg-eotc-parchment text-eotc-maroon font-semibold shrink-0">${p.dateEC}</span>
+          </div>
+          <p class="text-sm text-slate-700 leading-relaxed">${p.content}</p>
+        </article>
+      `).join('');
+
+      document.getElementById('dashboard-page-info').textContent = `${state.dashboardPage} / ${totalPages}`;
+      document.getElementById('dash-fesese-val').textContent = (computeTotalContributions() * 0.30).toFixed(2);
+    }
+
+    function changeDashboardPage(delta) {
+      const perPage = 4;
+      const totalPages = Math.max(1, Math.ceil(state.dashboardPosts.length / perPage));
+      state.dashboardPage = Math.min(totalPages, Math.max(1, state.dashboardPage + delta));
+      renderDashboard();
+    }
+
+    function renderAbout() {
+      document.getElementById('about-content-list').innerHTML = state.aboutItems.map(it => `
+        <div class="eotc-card p-5 space-y-2">
+          <h3 class="font-extrabold text-eotc-maroon text-base">${it.title}</h3>
+          <p class="text-sm text-slate-700 leading-relaxed">${it.content}</p>
+        </div>
+      `).join('');
+    }
+
+    /* =====================================================================
+       7. MONTHLY CONTRIBUTIONS ENGINE
+       ===================================================================== */
+    function getCellPayments(member, monthIdx) {
+      const key = `${state.contribYear}-${monthIdx}`;
+      if (!member.payments) member.payments = {};
+      if (!Array.isArray(member.payments[key])) member.payments[key] = [];
+      return member.payments[key];
+    }
+
+    function computeTotalContributions() {
+      let sum = 0;
+      state.members.forEach(m => {
+        if (m.hidden) return;
+        for (let mo = 0; mo < 12; mo++) {
+          getCellPayments(m, mo).forEach(p => sum += Number(p.amount || 0));
+        }
+      });
+      return sum;
+    }
+
+    function changeContribYear(delta) {
+      state.contribYear += delta;
+      saveState(true);
+      renderContributions();
+    }
+
+    function openMemberModal(memberId = null) {
+      const deptSel = document.getElementById('mem-dept');
+      deptSel.innerHTML = state.settings.departments.map(d => `<option value="${d}">${d}</option>`).join('');
+
+      if (memberId) {
+        const m = state.members.find(x => x.id === memberId);
+        if (!m) return;
+        document.getElementById('member-modal-title').textContent = t('edit');
+        document.getElementById('mem-edit-id').value = m.id;
+        document.getElementById('mem-code').value = m.id;
+        document.getElementById('mem-code').disabled = true;
+        document.getElementById('mem-name').value = m.fullName;
+        document.getElementById('mem-phone').value = m.phone;
+        document.getElementById('mem-gender').value = m.gender;
+        document.getElementById('mem-dept').value = m.department;
+        document.getElementById('mem-comment').value = m.comment || '';
+      } else {
+        document.getElementById('member-modal-title').textContent = t('add_member');
+        document.getElementById('mem-edit-id').value = '';
+        document.getElementById('mem-code').disabled = false;
+        document.getElementById('mem-code').value = 'M-' + String(state.members.length + 1).padStart(3, '0');
+        document.getElementById('mem-name').value = '';
+        document.getElementById('mem-phone').value = '';
+        document.getElementById('mem-comment').value = '';
+      }
+      openModal('member-modal');
+    }
+
+    function saveMember(e) {
+      e.preventDefault();
+      const editId = document.getElementById('mem-edit-id').value;
+      const code = document.getElementById('mem-code').value.trim();
+      const fullName = document.getElementById('mem-name').value.trim();
+      const phone = document.getElementById('mem-phone').value.trim();
+      const gender = document.getElementById('mem-gender').value;
+      const department = document.getElementById('mem-dept').value;
+      const comment = document.getElementById('mem-comment').value.trim();
+
+      if (!/^[0-9]{9}$/.test(phone)) {
+        showToast('Phone must be 9 digits', 'error');
+        return;
+      }
+
+      if (editId) {
+        const m = state.members.find(x => x.id === editId);
+        if (m) {
+          Object.assign(m, { fullName, phone, gender, department, comment });
+          state.recentLogs.members.unshift({ text: `ተሻሽሏል: ${code} ${fullName}`, time: getEthiopianDate() });
+        }
+      } else {
+        if (state.members.some(x => x.id === code)) {
+          showToast('Code already exists', 'error');
+          return;
+        }
+        state.members.push({
+          id: code, fullName, phone, gender, department, comment,
+          hidden: false,
+          createdAt: getEthiopianDate(),
+          payments: {}
+        });
+        state.recentLogs.members.unshift({ text: `ተመዝግቧል: ${code} ${fullName}`, time: getEthiopianDate() });
+      }
+      state.recentLogs.members = state.recentLogs.members.slice(0, 15);
+      saveState(false);
+      closeModal('member-modal');
+      renderContributions();
+      renderFinance();
+    }
+
+    function deleteMember(id) {
+      state.members = state.members.filter(x => x.id !== id);
+      saveState(false);
+      renderContributions();
+      renderFinance();
+    }
+
+    function hideMember(id) {
+      const m = state.members.find(x => x.id === id);
+      if (m) m.hidden = true;
+      saveState(true);
+      renderContributions();
+    }
+
+    function renderContributions() {
+      document.getElementById('contrib-year-display').textContent = `${state.contribYear} ዓ.ም`;
+
+      const searchType = document.getElementById('contrib-search-type').value;
+      const q = (document.getElementById('contrib-search-input').value || '').trim().toLowerCase();
+
+      let list = state.members.filter(m => !m.hidden);
+      if (q) {
+        list = list.filter(m => {
+          const allPays = Object.values(m.payments || {}).flat();
+          if (searchType === 'code') return m.id.toLowerCase().includes(q);
+          if (searchType === 'name') return m.fullName.toLowerCase().includes(q);
+          if (searchType === 'phone') return (m.phone || '').toLowerCase().includes(q);
+          if (searchType === 'dept') return (m.department || '').toLowerCase().includes(q);
+          if (searchType === 'bank') return allPays.some(p => (p.bank || '').toLowerCase().includes(q));
+          if (searchType === 'method') return allPays.some(p => (p.method || '').toLowerCase().includes(q));
+          return m.fullName.toLowerCase().includes(q);
+        });
+      }
+      if (searchType === 'alpha') {
+        list = [...list].sort((a, b) => a.fullName.localeCompare(b.fullName, 'am'));
+      }
+
+      const bankTotals = {};
+      const deptTotals = {};
+      const methodTotals = {};
+      state.settings.banks.forEach(b => bankTotals[b] = 0);
+      state.settings.departments.forEach(d => deptTotals[d] = 0);
+      state.settings.paymentMethods.forEach(pm => methodTotals[pm.name] = 0);
+
+      let totalContrib = 0;
+      let payingCount = 0;
+
+      state.members.forEach(m => {
+        if (m.hidden) return;
+        let memberPaid = 0;
+        for (let mo = 0; mo < 12; mo++) {
+          getCellPayments(m, mo).forEach(p => {
+            const amt = Number(p.amount || 0);
+            totalContrib += amt;
+            memberPaid += amt;
+            if (p.bank) bankTotals[p.bank] = (bankTotals[p.bank] || 0) + amt;
+            if (p.method) methodTotals[p.method] = (methodTotals[p.method] || 0) + amt;
+            if (m.department) deptTotals[m.department] = (deptTotals[m.department] || 0) + amt;
+          });
+        }
+        if (memberPaid > 0) payingCount++;
+      });
+
+      document.getElementById('kpi-total-contrib').textContent = totalContrib.toFixed(2);
+      document.getElementById('kpi-fesese').textContent = (totalContrib * 0.30).toFixed(2);
+      document.getElementById('kpi-total-members').textContent = state.members.filter(m => !m.hidden).length;
+      document.getElementById('kpi-paying-members').textContent = payingCount;
+
+      const renderKV = (elId, obj) => {
+        document.getElementById(elId).innerHTML = Object.entries(obj).map(([k, v]) =>
+          `<div class="flex justify-between"><span>${k}</span><span class="font-bold">${Number(v).toFixed(2)}</span></div>`
+        ).join('');
+      };
+      renderKV('contrib-bank-totals', bankTotals);
+      renderKV('contrib-dept-totals', deptTotals);
+      renderKV('contrib-method-totals', methodTotals);
+
+      document.getElementById('contrib-thead').innerHTML = `
+        <tr>
+          <th class="p-2 text-left">#</th>
+          <th class="p-2 text-left">${t('code')}</th>
+          <th class="p-2 text-left">${t('full_name')}</th>
+          <th class="p-2 text-left">${t('gender')}</th>
+          <th class="p-2 text-left">${t('dept')}</th>
+          ${MONTHS_EC.map((m, idx) => `<th class="p-2 text-center whitespace-nowrap" data-col="${idx}">${m}</th>`).join('')}
+          <th class="p-2 text-right">ድምር</th>
+          <th class="p-2 text-center">${t('actions')}</th>
+        </tr>`;
+
+      const monthSums = Array(12).fill(0);
+      let grandSum = 0;
+
+      document.getElementById('contrib-tbody').innerHTML = list.map((m, rIdx) => {
+        let rowTotal = 0;
+        const cellsHtml = MONTHS_EC.map((_, mo) => {
+          const pays = getCellPayments(m, mo);
+          const cellSum = pays.reduce((s, p) => s + Number(p.amount || 0), 0);
+          rowTotal += cellSum;
+          monthSums[mo] += cellSum;
+
+          const badges = pays.map(p => {
+            const pmObj = state.settings.paymentMethods.find(x => x.name === p.method);
+            const color = pmObj ? pmObj.color : '#5A0F1A';
+            const gcShort = (p.gcDate || '').replace('T', ' ');
+            return `<div class="text-[9px] leading-tight px-1.5 py-0.5 rounded text-white font-semibold mb-0.5" style="background:${color}">
+              ${Number(p.amount).toFixed(0)} • ${p.method} • ${p.bank} <span class="opacity-85">(${gcShort})</span>
+            </div>`;
+          }).join('');
+
+          return `<td class="p-1.5 align-top min-w-[140px] relative" data-col="${mo}" onmouseenter="highlightCrosshair(this, ${mo})" onmouseleave="clearCrosshair()">
+            <div class="flex items-start justify-between gap-1">
+              <div class="flex-1">${badges || '<span class="text-slate-300 text-[10px]">—</span>'}</div>
+              <button type="button" onclick="guardEdit(() => openCellModal('${m.id}', ${mo}))" class="edit-gated w-5 h-5 rounded-full bg-eotc-maroon text-white text-[10px] flex items-center justify-center shrink-0 hover:bg-eotc-gold hover:text-eotc-maroonDark transition" title="Add/Edit Payment">+</button>
+            </div>
+          </td>`;
+        }).join('');
+
+        grandSum += rowTotal;
+
+        return `<tr>
+          <td class="p-2 font-semibold">${rIdx + 1}</td>
+          <td class="p-2 font-mono text-[11px]">${m.id}</td>
+          <td class="p-2 font-bold text-eotc-maroon whitespace-nowrap">${m.fullName}</td>
+          <td class="p-2">${m.gender}</td>
+          <td class="p-2 whitespace-nowrap">${m.department}</td>
+          ${cellsHtml}
+          <td class="p-2 text-right font-extrabold text-eotc-maroon whitespace-nowrap">${rowTotal.toFixed(2)}</td>
+          <td class="p-2 whitespace-nowrap text-center">
+            <div class="flex items-center justify-center gap-1">
+              <button onclick="guardEdit(() => openMemberModal('${m.id}'))" title="${t('edit')}" class="edit-gated p-1.5 rounded bg-blue-50 text-blue-700 hover:bg-blue-100"><i class="fa-solid fa-pen"></i></button>
+              <button onclick="guardEdit(() => saveState(false))" title="${t('save')}" class="edit-gated p-1.5 rounded bg-emerald-50 text-emerald-700 hover:bg-emerald-100"><i class="fa-solid fa-floppy-disk"></i></button>
+              <button onclick="guardEdit(() => deleteMember('${m.id}'))" title="${t('delete')}" class="edit-gated p-1.5 rounded bg-red-50 text-red-700 hover:bg-red-100"><i class="fa-solid fa-trash"></i></button>
+              <button onclick="hideMember('${m.id}')" title="Hide" class="p-1.5 rounded bg-slate-100 text-slate-700 hover:bg-slate-200"><i class="fa-solid fa-eye-slash"></i></button>
+            </div>
+          </td>
+        </tr>`;
+      }).join('');
+
+      document.getElementById('contrib-tfoot').innerHTML = `
+        <tr>
+          <td colspan="5" class="p-2.5 text-right">ወርሃዊ ድምር</td>
+          ${monthSums.map(s => `<td class="p-2.5 text-center">${s.toFixed(2)}</td>`).join('')}
+          <td class="p-2.5 text-right text-sm">${grandSum.toFixed(2)}</td>
+          <td></td>
+        </tr>`;
+
+      document.getElementById('contrib-recent-list').innerHTML = state.recentLogs.members.slice(0, 15).map(l =>
+        `<li class="py-1.5 flex justify-between"><span>${l.text}</span><span class="text-slate-500">${l.time}</span></li>`
+      ).join('');
+    }
+
+    function highlightCrosshair(td, colIdx) {
+      clearCrosshair();
+      td.classList.add('cell-hover');
+      document.querySelectorAll(`#contributions-table [data-col="${colIdx}"]`).forEach(el => el.classList.add('col-hover'));
+    }
+    function clearCrosshair() {
+      document.querySelectorAll('#contributions-table .col-hover, #contributions-table .cell-hover').forEach(el => {
+        el.classList.remove('col-hover', 'cell-hover');
+      });
+    }
+
+    function openCellModal(memberId, monthIdx) {
+      session.activeCell = { memberId, monthIdx };
+      const m = state.members.find(x => x.id === memberId);
+      document.getElementById('cell-modal-title').textContent = `${m.fullName} • ${MONTHS_EC[monthIdx]} ${state.contribYear} ዓ.ም`;
+
+      document.getElementById('cell-method').innerHTML = state.settings.paymentMethods.map(pm => `<option value="${pm.name}">${pm.name}</option>`).join('');
+      document.getElementById('cell-bank').innerHTML = state.settings.banks.map(b => `<option value="${b}">${b}</option>`).join('');
+
+      resetCellFormForExtra();
+      renderCellPaymentsList();
+      openModal('cell-modal');
+    }
+
+    function resetCellFormForExtra() {
+      document.getElementById('cell-edit-index').value = '-1';
+      document.getElementById('cell-amount').value = '';
+      document.getElementById('cell-gc-datetime').value = new Date().toISOString().slice(0, 16);
+      document.getElementById('cell-receipt').value = '';
+      document.getElementById('cell-comment').value = '';
+    }
+
+    function renderCellPaymentsList() {
+      const { memberId, monthIdx } = session.activeCell;
+      const m = state.members.find(x => x.id === memberId);
+      const pays = getCellPayments(m, monthIdx);
+      document.getElementById('cell-payments-list').innerHTML = pays.length ? pays.map((p, i) => `
+        <div class="flex items-center justify-between bg-white p-2 rounded-lg border border-eotc-gold/30">
+          <div>
+            <b>${Number(p.amount).toFixed(2)}</b> • ${p.method} • ${p.bank} • <span class="text-slate-500">${p.gcDate}</span>
+            ${p.receipt ? `<span class="ml-1 text-eotc-maroon">[${p.receipt}]</span>` : ''}
+          </div>
+          <div class="flex gap-1">
+            <button type="button" onclick="editCellPayment(${i})" class="px-2 py-1 rounded bg-blue-50 text-blue-700"><i class="fa-solid fa-pen"></i></button>
+            <button type="button" onclick="deleteCellPayment(${i})" class="px-2 py-1 rounded bg-red-50 text-red-700"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        </div>
+      `).join('') : '<div class="text-slate-400 italic">No payments recorded for this month yet.</div>';
+    }
+
+    function editCellPayment(idx) {
+      const { memberId, monthIdx } = session.activeCell;
+      const m = state.members.find(x => x.id === memberId);
+      const p = getCellPayments(m, monthIdx)[idx];
+      if (!p) return;
+      document.getElementById('cell-edit-index').value = idx;
+      document.getElementById('cell-amount').value = p.amount;
+      document.getElementById('cell-method').value = p.method;
+      document.getElementById('cell-bank').value = p.bank;
+      document.getElementById('cell-gc-datetime').value = p.gcDate;
+      document.getElementById('cell-receipt').value = p.receipt || '';
+      document.getElementById('cell-comment').value = p.comment || '';
+    }
+
+    function deleteCellPayment(idx) {
+      const { memberId, monthIdx } = session.activeCell;
+      const m = state.members.find(x => x.id === memberId);
+      getCellPayments(m, monthIdx).splice(idx, 1);
+      saveState(true);
+      renderCellPaymentsList();
+      renderContributions();
+      renderFinance();
+    }
+
+    function saveCellPayment(e) {
+      e.preventDefault();
+      const { memberId, monthIdx } = session.activeCell;
+      const m = state.members.find(x => x.id === memberId);
+      const pays = getCellPayments(m, monthIdx);
+      const idx = parseInt(document.getElementById('cell-edit-index').value, 10);
+
+      const entry = {
+        amount: parseFloat(document.getElementById('cell-amount').value) || 0,
+        method: document.getElementById('cell-method').value,
+        bank: document.getElementById('cell-bank').value,
+        gcDate: document.getElementById('cell-gc-datetime').value,
+        receipt: document.getElementById('cell-receipt').value.trim(),
+        comment: document.getElementById('cell-comment').value.trim()
+      };
+
+      if (idx >= 0 && pays[idx]) pays[idx] = entry;
+      else pays.push(entry);
+
+      saveState(false);
+      resetCellFormForExtra();
+      renderCellPaymentsList();
+      renderContributions();
+      renderFinance();
+    }
+
+    /* =====================================================================
+       8. INCOME & EXPENSE (Synced with 30% ፈሰስ)
+       ===================================================================== */
+    function openFinanceModal() {
+      document.getElementById('fin-dept').innerHTML = state.settings.departments.map(d => `<option value="${d}">${d}</option>`).join('');
+      document.getElementById('fin-amount').value = '';
+      document.getElementById('fin-reason').value = '';
+      document.getElementById('fin-comment').value = '';
+      openModal('finance-modal');
+    }
+
+    function saveFinanceRecord(e) {
+      e.preventDefault();
+      const rec = {
+        id: 'F-' + Date.now(),
+        amount: parseFloat(document.getElementById('fin-amount').value) || 0,
+        type: document.getElementById('fin-type').value,
+        department: document.getElementById('fin-dept').value,
+        reason: document.getElementById('fin-reason').value.trim(),
+        reqDate: document.getElementById('fin-req-date').value,
+        setDate: document.getElementById('fin-set-date').value,
+        comment: document.getElementById('fin-comment').value.trim()
+      };
+      state.financeRecords.unshift(rec);
+      state.recentLogs.finance.unshift({ text: `${rec.type === 'income' ? 'ገቢ' : 'ወጪ'} ${rec.amount} - ${rec.reason}`, time: getEthiopianDate() });
+      state.recentLogs.finance = state.recentLogs.finance.slice(0, 10);
+      saveState(false);
+      closeModal('finance-modal');
+      renderFinance();
+    }
+
+    function deleteFinance(id) {
+      state.financeRecords = state.financeRecords.filter(x => x.id !== id);
+      saveState(false);
+      renderFinance();
+    }
+
+    function toggleInlineFinanceEdit(id) {
+      guardEdit(() => {
+        session.inlineEditing.finance[id] = !session.inlineEditing.finance[id];
+        renderFinance();
+      });
+    }
+
+    function commitInlineFinanceSave(id) {
+      guardEdit(() => {
+        const rec = state.financeRecords.find(x => x.id === id);
+        if (!rec) return;
+        if (session.inlineEditing.finance[id]) {
+          rec.type = document.getElementById(`fin-ie-type-${id}`)?.value || rec.type;
+          rec.amount = parseFloat(document.getElementById(`fin-ie-amt-${id}`)?.value) || 0;
+          rec.department = document.getElementById(`fin-ie-dept-${id}`)?.value || rec.department;
+          rec.reason = document.getElementById(`fin-ie-reason-${id}`)?.value || rec.reason;
+          rec.comment = document.getElementById(`fin-ie-comment-${id}`)?.value || '';
+          session.inlineEditing.finance[id] = false;
+        }
+        state.recentLogs.finance.unshift({ text: `ተሻሽሏል: ${rec.reason} (${rec.amount})`, time: getEthiopianDate() });
+        state.recentLogs.finance = state.recentLogs.finance.slice(0, 10);
+        saveState(false);
+        renderFinance();
+      });
+    }
+
+    function renderFinance() {
+      const bankCarried = Number(state.settings.financeCarried.bank || 0);
+      const wcCarried = Number(state.settings.financeCarried.workingCapital || 0);
+      const carriedTotal = bankCarried + wcCarried;
+      const fesese = computeTotalContributions() * 0.30;
+
+      const incomeSum = state.financeRecords.filter(r => r.type === 'income').reduce((s, r) => s + Number(r.amount || 0), 0);
+      const expenseSum = state.financeRecords.filter(r => r.type === 'expense').reduce((s, r) => s + Number(r.amount || 0), 0);
+      const balance = carriedTotal + fesese + incomeSum - expenseSum;
+
+      document.getElementById('fin-carried-total').textContent = carriedTotal.toFixed(2);
+      document.getElementById('fin-carried-bank').textContent = bankCarried.toFixed(2);
+      document.getElementById('fin-carried-wc').textContent = wcCarried.toFixed(2);
+      document.getElementById('fin-fesese').textContent = fesese.toFixed(2);
+      document.getElementById('fin-income-total').textContent = incomeSum.toFixed(2);
+      document.getElementById('fin-expense-total').textContent = expenseSum.toFixed(2);
+      document.getElementById('fin-balance').textContent = balance.toFixed(2);
+      document.getElementById('fin-bal-bank').textContent = (bankCarried + fesese + incomeSum - expenseSum).toFixed(2);
+      document.getElementById('fin-bal-wc').textContent = wcCarried.toFixed(2);
+
+      document.getElementById('finance-table-body').innerHTML = state.financeRecords.map((r, i) => {
+        const isEditing = Boolean(session.inlineEditing.finance[r.id]);
+        return `
+        <tr>
+          <td class="p-2.5">${i + 1}</td>
+          <td class="p-2.5">${isEditing
+            ? `<select id="fin-ie-type-${r.id}" class="inline-edit-input"><option value="income" ${r.type==='income'?'selected':''}>${t('income')}</option><option value="expense" ${r.type==='expense'?'selected':''}>${t('expense')}</option></select>`
+            : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.type === 'income' ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}">${r.type === 'income' ? t('income') : t('expense')}</span>`}</td>
+          <td class="p-2.5 font-bold">${isEditing ? `<input id="fin-ie-amt-${r.id}" type="number" step="0.01" value="${r.amount}" class="inline-edit-input"/>` : Number(r.amount).toFixed(2)}</td>
+          <td class="p-2.5">${isEditing ? `<input id="fin-ie-dept-${r.id}" value="${r.department}" class="inline-edit-input"/>` : r.department}</td>
+          <td class="p-2.5">${isEditing ? `<input id="fin-ie-reason-${r.id}" value="${r.reason}" class="inline-edit-input"/>` : r.reason}</td>
+          <td class="p-2.5">${r.reqDate}</td>
+          <td class="p-2.5">${r.setDate}</td>
+          <td class="p-2.5">${isEditing ? `<input id="fin-ie-comment-${r.id}" value="${r.comment || ''}" class="inline-edit-input"/>` : (r.comment || '')}</td>
+          <td class="p-2.5 text-center">
+            <div class="flex items-center justify-center gap-1">
+              <button onclick="toggleInlineFinanceEdit('${r.id}')" title="${t('edit')}" class="edit-gated p-1.5 rounded bg-blue-50 text-blue-700 hover:bg-blue-100"><i class="fa-solid fa-pen"></i></button>
+              <button onclick="commitInlineFinanceSave('${r.id}')" title="${t('save')}" class="edit-gated p-1.5 rounded bg-emerald-50 text-emerald-700 hover:bg-emerald-100"><i class="fa-solid fa-floppy-disk"></i></button>
+              <button onclick="guardEdit(() => deleteFinance('${r.id}'))" title="${t('delete')}" class="edit-gated p-1.5 rounded bg-red-50 text-red-700 hover:bg-red-100"><i class="fa-solid fa-trash"></i></button>
+            </div>
+          </td>
+        </tr>`;
+      }).join('');
+
+      document.getElementById('finance-recent-list').innerHTML = state.recentLogs.finance.slice(0, 10).map(l =>
+        `<li class="py-1.5 flex justify-between"><span>${l.text}</span><span class="text-slate-500">${l.time}</span></li>`
+      ).join('');
+    }
+
+    /* =====================================================================
+       9. ASSET CONTROL
+       ===================================================================== */
+    function openAssetModal() {
+      document.getElementById('asset-code').value = 'AST-' + String(state.assets.length + 1).padStart(2, '0');
+      document.getElementById('asset-name').value = '';
+      document.getElementById('asset-comment').value = '';
+      openModal('asset-modal');
+    }
+
+    function saveAsset(e) {
+      e.preventDefault();
+      const asset = {
+        id: document.getElementById('asset-code').value.trim(),
+        name: document.getElementById('asset-name').value.trim(),
+        purchaseDate: document.getElementById('asset-purchase-date').value,
+        entryDate: document.getElementById('asset-entry-date').value,
+        comment: document.getElementById('asset-comment').value.trim()
+      };
+      state.assets.unshift(asset);
+      state.recentLogs.assets.unshift({ text: `${asset.id} - ${asset.name}`, time: getEthiopianDate() });
+      state.recentLogs.assets = state.recentLogs.assets.slice(0, 10);
+      saveState(false);
+      closeModal('asset-modal');
+      renderAssets();
+    }
+
+    function deleteAsset(id) {
+      state.assets = state.assets.filter(x => x.id !== id);
+      saveState(false);
+      renderAssets();
+    }
+
+    function toggleInlineAssetEdit(id) {
+      guardEdit(() => {
+        session.inlineEditing.assets[id] = !session.inlineEditing.assets[id];
+        renderAssets();
+      });
+    }
+
+    function commitInlineAssetSave(id) {
+      guardEdit(() => {
+        const asset = state.assets.find(x => x.id === id);
+        if (!asset) return;
+        if (session.inlineEditing.assets[id]) {
+          asset.name = document.getElementById(`as-ie-name-${id}`)?.value || asset.name;
+          asset.comment = document.getElementById(`as-ie-comment-${id}`)?.value || '';
+          session.inlineEditing.assets[id] = false;
+        }
+        state.recentLogs.assets.unshift({ text: `ተሻሽሏል: ${asset.name} (${asset.id})`, time: getEthiopianDate() });
+        state.recentLogs.assets = state.recentLogs.assets.slice(0, 10);
+        saveState(false);
+        renderAssets();
+      });
+    }
+
+    function renderAssets() {
+      document.getElementById('assets-table-body').innerHTML = state.assets.map((a, i) => {
+        const isEditing = Boolean(session.inlineEditing.assets[a.id]);
+        return `
+        <tr>
+          <td class="p-2.5">${i + 1}</td>
+          <td class="p-2.5 font-mono">${a.id}</td>
+          <td class="p-2.5 font-bold text-eotc-maroon">${isEditing ? `<input id="as-ie-name-${a.id}" value="${a.name}" class="inline-edit-input"/>` : a.name}</td>
+          <td class="p-2.5">${a.purchaseDate}</td>
+          <td class="p-2.5">${a.entryDate}</td>
+          <td class="p-2.5">${isEditing ? `<input id="as-ie-comment-${a.id}" value="${a.comment || ''}" class="inline-edit-input"/>` : (a.comment || '')}</td>
+          <td class="p-2.5 text-center">
+            <div class="flex items-center justify-center gap-1">
+              <button onclick="toggleInlineAssetEdit('${a.id}')" title="${t('edit')}" class="edit-gated p-1.5 rounded bg-blue-50 text-blue-700 hover:bg-blue-100"><i class="fa-solid fa-pen"></i></button>
+              <button onclick="commitInlineAssetSave('${a.id}')" title="${t('save')}" class="edit-gated p-1.5 rounded bg-emerald-50 text-emerald-700 hover:bg-emerald-100"><i class="fa-solid fa-floppy-disk"></i></button>
+              <button onclick="guardEdit(() => deleteAsset('${a.id}'))" title="${t('delete')}" class="edit-gated p-1.5 rounded bg-red-50 text-red-700 hover:bg-red-100"><i class="fa-solid fa-trash"></i></button>
+            </div>
+          </td>
+        </tr>`;
+      }).join('');
+
+      document.getElementById('assets-recent-list').innerHTML = state.recentLogs.assets.slice(0, 10).map(l =>
+        `<li class="py-1.5 flex justify-between"><span>${l.text}</span><span class="text-slate-500">${l.time}</span></li>`
+      ).join('');
+    }
+
+    /* =====================================================================
+       10. REPORTS & EXPORTS (Active E.C. Start/End Date Filtering)
+       ===================================================================== */
+    function populateReportDropdowns() {
+      const deptSel = document.getElementById('rep-dept');
+      const curDept = deptSel.value;
+      deptSel.innerHTML = `<option value="">All</option>` + state.settings.departments.map(d => `<option value="${d}">${d}</option>`).join('');
+      if (curDept) deptSel.value = curDept;
+
+      const methSel = document.getElementById('rep-method');
+      const curMeth = methSel.value;
+      methSel.innerHTML = `<option value="">All Methods</option>` + state.settings.paymentMethods.map(pm => `<option value="${pm.name}">${pm.name}</option>`).join('');
+      if (curMeth) methSel.value = curMeth;
+    }
+
+    function toggleReportFilters() {
+      const type = document.getElementById('rep-type').value;
+      document.getElementById('rep-contrib-filters').classList.toggle('hidden', type !== 'contributions');
+    }
+
+    function generateReport() {
+      const type = document.getElementById('rep-type').value;
+      const dept = document.getElementById('rep-dept').value;
+      const range = getReportDateRangeJDN();
+      syncReportDateRangeUI();
+      if (range.startJDN !== null && range.endJDN !== null && range.startJDN > range.endJDN) {
+        showToast(state.lang === 'en' ? 'Start date must be before or equal to end date' : 'መነሻ ቀን ከመጨረሻ ቀን መብለጥ የለበትም', 'error');
+        return;
+      }
+      // Filters contributions, income_only, expense_only, finance_all, and assets by [startDate, endDate]
+
+      const thead = document.getElementById('report-thead');
+      const tbody = document.getElementById('report-tbody');
+      const tfoot = document.getElementById('report-tfoot');
+      const metaTitle = document.getElementById('rep-meta-title');
+      const metaCount = document.getElementById('rep-meta-count');
+      tfoot.innerHTML = '';
+
+      const rangeLabel = (!range.startIso && !range.endIso)
+        ? 'All Dates'
+        : `${range.startIso ? formatIsoDateAsEC(range.startIso) : '...'} - ${range.endIso ? formatIsoDateAsEC(range.endIso) : '...'}`;
+
+      if (type === 'contributions') {
+        const payingOnly = document.getElementById('rep-paying-only').checked;
+        const methodFilter = document.getElementById('rep-method').value;
+        thead.innerHTML = `<tr><th class="p-2">Code</th><th class="p-2">Name</th><th class="p-2">Dept</th>${MONTHS_EC.map(m => `<th class="p-2">${m}</th>`).join('')}<th class="p-2">Total</th></tr>`;
+        const monthTotals = Array(12).fill(0);
+        let grand = 0;
+        let matchedRows = 0;
+        let matchedPayments = 0;
+        const hasDateRange = range.startJDN !== null || range.endJDN !== null;
+
+        const rows = state.members.filter(m => !m.hidden && (!dept || m.department === dept)).map(m => {
+          let rowSum = 0;
+          let rowHasMatchingPayment = false;
+          const cols = MONTHS_EC.map((_, mo) => {
+            const pays = getCellPayments(m, mo).filter(p => {
+              if (methodFilter && p.method !== methodFilter) return false;
+              const rawDate = p.dateGC || p.ecDate || p.gcDate || '';
+              if (!rawDate) return !hasDateRange;
+              const pJDN = parseDateToJDN(rawDate);
+              return isJDNInRange(pJDN, range);
+            });
+            if (pays.length > 0) rowHasMatchingPayment = true;
+            matchedPayments += pays.length;
+            const sum = pays.reduce((s, p) => s + Number(p.amount || 0), 0);
+            rowSum += sum;
+            monthTotals[mo] += sum;
+            return `<td class="p-2 text-center">${sum.toFixed(2)}</td>`;
+          }).join('');
+          if (hasDateRange && !rowHasMatchingPayment) return '';
+          if (payingOnly && rowSum <= 0) return '';
+          grand += rowSum;
+          matchedRows++;
+          return `<tr><td class="p-2">${m.id}</td><td class="p-2 font-bold">${m.fullName}</td><td class="p-2">${m.department}</td>${cols}<td class="p-2 font-bold text-right">${rowSum.toFixed(2)}</td></tr>`;
+        }).join('');
+        tbody.innerHTML = rows || `<tr><td colspan="16" class="p-4 text-center text-slate-500">በተመረጠው ቀን ክልል ምንም መረጃ አልተገኘም (No matching records in range)</td></tr>`;
+        tfoot.innerHTML = `<tr><td colspan="3" class="p-2 text-right">Total</td>${monthTotals.map(s => `<td class="p-2 text-center">${s.toFixed(2)}</td>`).join('')}<td class="p-2 text-right">${grand.toFixed(2)}</td></tr>`;
+        metaTitle.textContent = `${t('tab_contributions')} (${rangeLabel})`;
+        metaCount.textContent = `${matchedRows} members • ${matchedPayments} payments`;
+      } else if (type === 'assets') {
+        thead.innerHTML = `<tr><th class="p-2">Code</th><th class="p-2">Name</th><th class="p-2">Purchase E.C</th><th class="p-2">Entry E.C</th><th class="p-2">Comment</th></tr>`;
+        const filteredAssets = state.assets.filter(a => hasAnyDateInRange([a.enteredEC, a.purchasedEC, a.entryDate, a.purchaseDate], range));
+        tbody.innerHTML = filteredAssets.length
+          ? filteredAssets.map(a => `<tr><td class="p-2">${a.id}</td><td class="p-2 font-bold">${a.name}</td><td class="p-2">${a.purchasedEC || a.purchaseDate}</td><td class="p-2">${a.enteredEC || a.entryDate}</td><td class="p-2">${a.comment || ''}</td></tr>`).join('')
+          : `<tr><td colspan="5" class="p-4 text-center text-slate-500">በተመረጠው ቀን ክልል ምንም ንብረት አልተገኘም (No matching assets in range)</td></tr>`;
+        metaTitle.textContent = `${t('tab_assets')} (${rangeLabel})`;
+        metaCount.textContent = `${filteredAssets.length} assets`;
+      } else {
+        let recs = state.financeRecords;
+        if (type === 'income_only') recs = recs.filter(r => r.type === 'income');
+        if (type === 'expense_only') recs = recs.filter(r => r.type === 'expense');
+        if (dept) recs = recs.filter(r => r.department === dept);
+        recs = recs.filter(r => hasAnyDateInRange([r.settledEC, r.requestedEC, r.setDate, r.reqDate], range));
+        thead.innerHTML = `<tr><th class="p-2">Type</th><th class="p-2">Amount</th><th class="p-2">Dept</th><th class="p-2">Reason</th><th class="p-2">Date E.C</th></tr>`;
+        const sumAmt = recs.reduce((s, r) => s + Number(r.amount || 0), 0);
+        tbody.innerHTML = recs.length
+          ? recs.map(r => `<tr><td class="p-2">${r.type}</td><td class="p-2 font-bold">${Number(r.amount).toFixed(2)}</td><td class="p-2">${r.department}</td><td class="p-2">${r.reason}</td><td class="p-2">${r.settledEC || r.requestedEC || r.setDate || r.reqDate}</td></tr>`).join('')
+          : `<tr><td colspan="5" class="p-4 text-center text-slate-500">በተመረጠው ቀን ክልል ምንም የገቢ/ወጪ መዝገብ አልተገኘም (No matching finance records in range)</td></tr>`;
+        tfoot.innerHTML = `<tr><td colspan="1" class="p-2 text-right">Total</td><td class="p-2 font-bold">${sumAmt.toFixed(2)}</td><td colspan="3"></td></tr>`;
+        metaTitle.textContent = `${type === 'income_only' ? t('income_only') : type === 'expense_only' ? t('expense_only') : t('tab_finance')} (${rangeLabel})`;
+        metaCount.textContent = `${recs.length} records`;
+      }
+
+      state.recentLogs.reports.unshift({ text: `Report: ${type} [${rangeLabel}]`, time: getEthiopianDate() });
+      state.recentLogs.reports = state.recentLogs.reports.slice(0, 10);
+      saveState(true);
+      renderRecentReports();
+    }
+
+    function renderRecentReports() {
+      document.getElementById('reports-recent-list').innerHTML = state.recentLogs.reports.slice(0, 10).map(l =>
+        `<li class="py-1.5 flex justify-between"><span>${l.text}</span><span class="text-slate-500">${l.time}</span></li>`
+      ).join('');
+    }
+
+    function exportReport(format) {
+      const tableHtml = document.getElementById('report-table').outerHTML;
+      const rangeBadge = document.getElementById('rep-active-range-badge')?.textContent || 'Range: All Dates';
+      const metaText = document.getElementById('rep-meta-title')?.textContent || 'Report';
+      if (format === 'pdf') {
+        window.print();
+        return;
+      }
+      const mime = format === 'excel' ? 'application/vnd.ms-excel' : (format === 'doc' ? 'application/msword' : 'application/vnd.ms-powerpoint');
+      const ext = format === 'excel' ? 'xls' : (format === 'doc' ? 'doc' : 'ppt');
+      const wrapped = `<html><head><meta charset="utf-8"/></head><body><h3>${metaText}</h3><p>${rangeBadge}</p>${tableHtml}</body></html>`;
+      const blob = new Blob([wrapped], { type: mime });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `eotc-report.${ext}`;
+      a.click();
+    }
+
+    /* =====================================================================
+       11. CSV TEMPLATES & UPLOAD
+       ===================================================================== */
+    function downloadCSV(filename, csvContent) {
+      const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+    }
+    function downloadContribTemplate() {
+      downloadCSV('members_template.csv', 'id,fullName,phone,gender,department,comment\nM-010,ተስፋዬ ካሳ,911000111,ወንድ,ስብከተ ወንጌል,አዲስ\n');
+    }
+    function uploadContribCSV(e) {
+      guardEdit(() => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const lines = reader.result.split(/\r?\n/).slice(1).filter(Boolean);
+          lines.forEach(line => {
+            const [id, fullName, phone, gender, department, comment] = line.split(',').map(s => (s || '').trim());
+            if (id && fullName) {
+              state.members.push({ id, fullName, phone: phone || '911000000', gender: gender || 'ወንድ', department: department || state.settings.departments[0], comment: comment || '', hidden: false, payments: {} });
+            }
+          });
+          saveState(false);
+          renderContributions();
+        };
+        reader.readAsText(file);
+      });
+    }
+    function downloadFinanceTemplate() {
+      downloadCSV('finance_template.csv', 'type,amount,department,reason,reqDate,setDate,comment\nincome,1000,ልማትና በጎ አድራጎት,ስጦታ,2019-01-01,2019-01-02,\n');
+    }
+    function uploadFinanceCSV(e) {
+      guardEdit(() => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          reader.result.split(/\r?\n/).slice(1).filter(Boolean).forEach(line => {
+            const [type, amount, department, reason, reqDate, setDate, comment] = line.split(',').map(s => (s || '').trim());
+            if (amount) state.financeRecords.unshift({ id: 'F-' + Date.now() + Math.random(), type: type === 'expense' ? 'expense' : 'income', amount: parseFloat(amount) || 0, department: department || state.settings.departments[0], reason: reason || '', reqDate: reqDate || '', setDate: setDate || '', comment: comment || '' });
+          });
+          saveState(false);
+          renderFinance();
+        };
+        reader.readAsText(file);
+      });
+    }
+    function downloadAssetTemplate() {
+      downloadCSV('assets_template.csv', 'id,name,purchaseDate,entryDate,comment\nAST-99,ላፕቶፕ,2018-05-01,2019-01-01,\n');
+    }
+    function uploadAssetCSV(e) {
+      guardEdit(() => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          reader.result.split(/\r?\n/).slice(1).filter(Boolean).forEach(line => {
+            const [id, name, purchaseDate, entryDate, comment] = line.split(',').map(s => (s || '').trim());
+            if (id && name) state.assets.unshift({ id, name, purchaseDate: purchaseDate || '', entryDate: entryDate || '', comment: comment || '' });
+          });
+          saveState(false);
+          renderAssets();
+        };
+        reader.readAsText(file);
+      });
+    }
+
+    /* =====================================================================
+       12. SETTINGS WORKSPACE (Gate, Active/Inactive, Edit->Save->Delete)
+       ===================================================================== */
+    function unlockSettings() {
+      const p = document.getElementById('settings-gate-pass').value.trim();
+      if (p !== state.settings.password) {
+        showToast('Wrong settings password', 'error');
+        return;
+      }
+      session.settingsUnlocked = true;
+      document.getElementById('settings-gate').classList.add('hidden');
+      document.getElementById('settings-workspace').classList.remove('hidden');
+      updateActiveToggleUI();
+      switchSettingsSubtab(session.settingsSubtab);
+    }
+
+    function lockAndExitSettings() {
+      session.settingsUnlocked = false;
+      document.getElementById('settings-gate-pass').value = '';
+      document.getElementById('settings-workspace').classList.add('hidden');
+      document.getElementById('settings-gate').classList.remove('hidden');
+      switchTab('dashboard');
+    }
+
+    function toggleInlineEditActive() {
+      state.settingsActive = !state.settingsActive;
+      state.activeEdit = state.settingsActive;
+      updateActiveToggleUI();
+      applyEditLockState();
+      saveState(true);
+      showToast(
+        state.settingsActive
+          ? (state.lang === 'en' ? 'Editing is now ACTIVE' : 'ማስተካከያ አክቲቭ ሆኗል')
+          : (state.lang === 'en' ? 'Editing is now INACTIVE (locked)' : 'ማስተካከያ ኢናክቲቭ (ተቆልፏል)'),
+        state.settingsActive ? 'success' : 'info'
+      );
+    }
+
+    function updateActiveToggleUI() {
+      const isAct = isEditingActive();
+      const btn = document.getElementById('settings-active-toggle');
+      if (!btn) return;
+      btn.className = `px-3 py-1.5 rounded-lg text-xs font-bold border transition flex items-center gap-1.5 ${isAct ? 'bg-emerald-50 text-emerald-700 border-emerald-300' : 'bg-amber-50 text-amber-800 border-amber-300'}`;
+      btn.innerHTML = `<i class="fa-solid ${isAct ? 'fa-toggle-on' : 'fa-toggle-off'}"></i><span>${isAct ? t('active_edit') : t('inactive_edit')}</span>`;
+    }
+
+    function saveAndRefreshAll() {
+      state.settingsActive = Boolean(state.settingsActive);
+      state.activeEdit = state.settingsActive;
+      saveState(false);
+      refreshSystem();
+    }
+
+    function switchSettingsSubtab(sub) {
+      session.settingsSubtab = sub;
+      document.querySelectorAll('.st-sub-btn').forEach(b => {
+        const active = b.dataset.sub === sub;
+        b.classList.toggle('bg-eotc-maroon', active);
+        b.classList.toggle('text-white', active);
+      });
+      renderSettingsSubtab(sub);
+    }
+
+    function renderSettingsSubtab(sub) {
+      const box = document.getElementById('settings-subtab-content');
+      if (sub === 'login') {
+        box.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <div><label class="font-bold text-eotc-maroon">Logo URL</label><input id="st-l-logo" value="${state.login.logo || ''}" class="w-full mt-1 px-3 py-2 rounded-lg border border-eotc-gold/50"/></div>
+            <div><label class="font-bold text-eotc-maroon">Background Color</label><input id="st-l-bg" type="color" value="${state.login.bgColor}" class="w-full mt-1 h-10 rounded-lg border border-eotc-gold/50"/></div>
+            <div class="sm:col-span-2"><label class="font-bold text-eotc-maroon">Full Name</label><input id="st-l-name" value="${state.login.orgName}" class="w-full mt-1 px-3 py-2 rounded-lg border border-eotc-gold/50"/></div>
+            <div><label class="font-bold text-eotc-maroon">Username</label><input id="st-l-user" value="${state.login.username}" class="w-full mt-1 px-3 py-2 rounded-lg border border-eotc-gold/50"/></div>
+            <div><label class="font-bold text-eotc-maroon">Password</label><input id="st-l-pass" value="${state.login.password}" class="w-full mt-1 px-3 py-2 rounded-lg border border-eotc-gold/50"/></div>
+            <div class="sm:col-span-2"><label class="font-bold text-eotc-maroon">OTP Email</label><input id="st-l-email" value="${state.login.email}" class="w-full mt-1 px-3 py-2 rounded-lg border border-eotc-gold/50"/></div>
+          </div>
+          <button onclick="saveSettingsLogin()" class="mt-4 px-5 py-2 rounded-lg bg-eotc-maroon text-white font-bold text-xs">${t('save')}</button>`;
+      } else if (sub === 'welcome') {
+        box.innerHTML = `
+          <div class="space-y-3 text-xs">
+            <div><label class="font-bold text-eotc-maroon">Amharic (አ)</label><input id="st-w-am" value="${state.welcome.am}" class="w-full mt-1 px-3 py-2 rounded-lg border border-eotc-gold/50"/></div>
+            <div><label class="font-bold text-eotc-maroon">Ge'ez (ግ)</label><input id="st-w-gez" value="${state.welcome.gez}" class="w-full mt-1 px-3 py-2 rounded-lg border border-eotc-gold/50"/></div>
+            <div><label class="font-bold text-eotc-maroon">English (E)</label><input id="st-w-en" value="${state.welcome.en}" class="w-full mt-1 px-3 py-2 rounded-lg border border-eotc-gold/50"/></div>
+          </div>
+          <button onclick="saveSettingsWelcome()" class="mt-4 px-5 py-2 rounded-lg bg-eotc-maroon text-white font-bold text-xs">${t('save')}</button>`;
+      } else if (sub === 'header') {
+        box.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <div><label class="font-bold text-eotc-maroon">Logo URL</label><input id="st-h-logo" value="${state.header.logo || ''}" class="w-full mt-1 px-3 py-2 rounded-lg border border-eotc-gold/50"/></div>
+            <div><label class="font-bold text-eotc-maroon">Background Color</label><input id="st-h-bg" type="color" value="${state.header.bgColor}" class="w-full mt-1 h-10 rounded-lg border border-eotc-gold/50"/></div>
+            <div><label class="font-bold text-eotc-maroon">Full Name</label><input id="st-h-name" value="${state.header.orgName}" class="w-full mt-1 px-3 py-2 rounded-lg border border-eotc-gold/50"/></div>
+            <div><label class="font-bold text-eotc-maroon">Drawer Side</label><select id="st-h-side" class="w-full mt-1 px-3 py-2 rounded-lg border border-eotc-gold/50"><option value="left" ${state.header.drawerSide==='left'?'selected':''}>Left</option><option value="right" ${state.header.drawerSide==='right'?'selected':''}>Right</option></select></div>
+          </div>
+          <button onclick="saveSettingsHeader()" class="mt-4 px-5 py-2 rounded-lg bg-eotc-maroon text-white font-bold text-xs">${t('save')}</button>`;
+      } else if (sub === 'footer') {
+        box.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <div><label class="font-bold text-eotc-maroon">Footer Name</label><input id="st-f-name" value="${state.footer.name}" class="w-full mt-1 px-3 py-2 rounded-lg border border-eotc-gold/50"/></div>
+            <div><label class="font-bold text-eotc-maroon">Location</label><input id="st-f-loc" value="${state.footer.location}" class="w-full mt-1 px-3 py-2 rounded-lg border border-eotc-gold/50"/></div>
+            <div><label class="font-bold text-eotc-maroon">Email</label><input id="st-f-email" value="${state.footer.email}" class="w-full mt-1 px-3 py-2 rounded-lg border border-eotc-gold/50"/></div>
+            <div><label class="font-bold text-eotc-maroon">Phone</label><input id="st-f-phone" value="${state.footer.phone}" class="w-full mt-1 px-3 py-2 rounded-lg border border-eotc-gold/50"/></div>
+            <div class="sm:col-span-2"><label class="font-bold text-eotc-maroon">Map Link</label><input id="st-f-map" value="${state.footer.mapLink}" class="w-full mt-1 px-3 py-2 rounded-lg border border-eotc-gold/50"/></div>
+          </div>
+          <button onclick="saveSettingsFooter()" class="mt-4 px-5 py-2 rounded-lg bg-eotc-maroon text-white font-bold text-xs">${t('save')}</button>`;
+      } else if (sub === 'dashboard') {
+        box.innerHTML = `
+          <div class="space-y-3 text-xs">
+            <div class="p-3 rounded-lg bg-eotc-ivory border border-eotc-gold/30 space-y-2">
+              <input id="st-d-title" placeholder="Title" class="w-full px-3 py-2 rounded-lg border border-eotc-gold/50"/>
+              <textarea id="st-d-content" placeholder="Content" rows="2" class="w-full px-3 py-2 rounded-lg border border-eotc-gold/50"></textarea>
+              <button onclick="addDashboardPost()" class="px-4 py-1.5 rounded-lg bg-eotc-maroon text-white font-bold">${t('add')}</button>
+            </div>
+            ${state.dashboardPosts.map((p, i) => {
+              const editing = Boolean(session.inlineEditing.dashboard[i]);
+              return `
+              <div class="p-3 rounded-lg border flex justify-between items-start gap-2">
+                <div class="flex-1 space-y-1">
+                  ${editing
+                    ? `<input id="st-d-ed-t-${i}" value="${p.title}" class="inline-edit-input font-bold"/><textarea id="st-d-ed-c-${i}" rows="2" class="inline-edit-input">${p.content}</textarea>`
+                    : `<b class="text-eotc-maroon">${p.title}</b><p>${p.content}</p>`}
+                </div>
+                <div class="flex gap-1 shrink-0">
+                  <button onclick="toggleDashboardEdit(${i})" title="${t('edit')}" class="p-1.5 bg-blue-50 text-blue-700 rounded"><i class="fa-solid fa-pen"></i></button>
+                  <button onclick="commitDashboardSave(${i})" title="${t('save')}" class="p-1.5 bg-emerald-50 text-emerald-700 rounded"><i class="fa-solid fa-floppy-disk"></i></button>
+                  <button onclick="deleteDashboardPost(${i})" title="${t('delete')}" class="p-1.5 bg-red-50 text-red-700 rounded"><i class="fa-solid fa-trash"></i></button>
+                </div>
+              </div>`;
+            }).join('')}
+          </div>`;
+      } else if (sub === 'contrib') {
+        box.innerHTML = `
+          <div class="space-y-5 text-xs">
+            <div>
+              <h4 class="font-bold text-eotc-maroon mb-2">Payment Methods & Colors</h4>
+              <div class="flex gap-2 mb-2">
+                <input id="st-pm-name" placeholder="Method name" class="px-3 py-1.5 rounded border border-eotc-gold/50 flex-1"/>
+                <input id="st-pm-color" type="color" value="#15803d" class="h-8 w-12 rounded border"/>
+                <button onclick="addPaymentMethod()" class="px-3 py-1.5 bg-eotc-maroon text-white rounded font-bold">${t('add')}</button>
+              </div>
+              ${state.settings.paymentMethods.map((pm, i) => {
+                const editing = Boolean(session.inlineEditing.pm[i]);
+                return `
+                <div class="flex items-center justify-between p-2 border-b gap-2">
+                  ${editing
+                    ? `<input id="st-pm-ed-${i}" value="${pm.name}" class="inline-edit-input max-w-[180px]"/>`
+                    : `<span class="px-2 py-0.5 rounded text-white font-bold" style="background:${pm.color}">${pm.name}</span>`}
+                  <div class="flex items-center gap-1">
+                    <input type="color" value="${pm.color}" onchange="updatePMColor(${i}, this.value)" class="h-7 w-10"/>
+                    <button onclick="togglePMEdit(${i})" title="${t('edit')}" class="p-1 bg-blue-50 text-blue-700 rounded"><i class="fa-solid fa-pen"></i></button>
+                    <button onclick="commitPMSave(${i})" title="${t('save')}" class="p-1 bg-emerald-50 text-emerald-700 rounded"><i class="fa-solid fa-floppy-disk"></i></button>
+                    <button onclick="deletePM(${i})" title="${t('delete')}" class="p-1 bg-red-50 text-red-700 rounded"><i class="fa-solid fa-trash"></i></button>
+                  </div>
+                </div>`;
+              }).join('')}
+            </div>
+            <div>
+              <h4 class="font-bold text-eotc-maroon mb-2">Banks</h4>
+              <div class="flex gap-2 mb-2">
+                <input id="st-bank-name" placeholder="Bank name" class="px-3 py-1.5 rounded border border-eotc-gold/50 flex-1"/>
+                <button onclick="addBank()" class="px-3 py-1.5 bg-eotc-maroon text-white rounded font-bold">${t('add')}</button>
+              </div>
+              ${state.settings.banks.map((b, i) => {
+                const editing = Boolean(session.inlineEditing.banks[i]);
+                return `
+                <div class="flex items-center justify-between p-2 border-b gap-2">
+                  ${editing ? `<input id="st-bank-ed-${i}" value="${b}" class="inline-edit-input max-w-[240px]"/>` : `<span>${b}</span>`}
+                  <div class="flex items-center gap-1">
+                    <button onclick="toggleBankEdit(${i})" title="${t('edit')}" class="p-1 bg-blue-50 text-blue-700 rounded"><i class="fa-solid fa-pen"></i></button>
+                    <button onclick="commitBankSave(${i})" title="${t('save')}" class="p-1 bg-emerald-50 text-emerald-700 rounded"><i class="fa-solid fa-floppy-disk"></i></button>
+                    <button onclick="deleteBank(${i})" title="${t('delete')}" class="p-1 bg-red-50 text-red-700 rounded"><i class="fa-solid fa-trash"></i></button>
+                  </div>
+                </div>`;
+              }).join('')}
+            </div>
+            <div>
+              <h4 class="font-bold text-eotc-maroon mb-2">Service Departments</h4>
+              <div class="flex gap-2 mb-2">
+                <input id="st-dept-name" placeholder="Department name" class="px-3 py-1.5 rounded border border-eotc-gold/50 flex-1"/>
+                <button onclick="addDept()" class="px-3 py-1.5 bg-eotc-maroon text-white rounded font-bold">${t('add')}</button>
+              </div>
+              ${state.settings.departments.map((d, i) => {
+                const editing = Boolean(session.inlineEditing.depts[i]);
+                return `
+                <div class="flex items-center justify-between p-2 border-b gap-2">
+                  ${editing ? `<input id="st-dept-ed-${i}" value="${d}" class="inline-edit-input max-w-[240px]"/>` : `<span>${d}</span>`}
+                  <div class="flex items-center gap-1">
+                    <button onclick="toggleDeptEdit(${i})" title="${t('edit')}" class="p-1 bg-blue-50 text-blue-700 rounded"><i class="fa-solid fa-pen"></i></button>
+                    <button onclick="commitDeptSave(${i})" title="${t('save')}" class="p-1 bg-emerald-50 text-emerald-700 rounded"><i class="fa-solid fa-floppy-disk"></i></button>
+                    <button onclick="deleteDept(${i})" title="${t('delete')}" class="p-1 bg-red-50 text-red-700 rounded"><i class="fa-solid fa-trash"></i></button>
+                  </div>
+                </div>`;
+              }).join('')}
+            </div>
+          </div>`;
+      } else if (sub === 'finance') {
+        box.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <div><label class="font-bold text-eotc-maroon">Carried Over (Bank)</label><input id="st-fc-bank" type="number" value="${state.settings.financeCarried.bank}" class="w-full mt-1 px-3 py-2 rounded-lg border border-eotc-gold/50"/></div>
+            <div><label class="font-bold text-eotc-maroon">Working Capital (የስራ ማስኬጃ)</label><input id="st-fc-wc" type="number" value="${state.settings.financeCarried.workingCapital}" class="w-full mt-1 px-3 py-2 rounded-lg border border-eotc-gold/50"/></div>
+          </div>
+          <button onclick="saveSettingsFinance()" class="mt-4 px-5 py-2 rounded-lg bg-eotc-maroon text-white font-bold text-xs">${t('save')}</button>`;
+      } else if (sub === 'about') {
+        box.innerHTML = `
+          <div class="space-y-3 text-xs">
+            <div class="p-3 rounded-lg bg-eotc-ivory border border-eotc-gold/30 space-y-2">
+              <input id="st-ab-title" placeholder="Section Title" class="w-full px-3 py-2 rounded-lg border border-eotc-gold/50"/>
+              <textarea id="st-ab-content" placeholder="Content" rows="3" class="w-full px-3 py-2 rounded-lg border border-eotc-gold/50"></textarea>
+              <button onclick="addAboutItem()" class="px-4 py-1.5 rounded-lg bg-eotc-maroon text-white font-bold">${t('add')}</button>
+            </div>
+            ${state.aboutItems.map((it, i) => {
+              const editing = Boolean(session.inlineEditing.about[i]);
+              return `
+              <div class="p-3 rounded-lg border flex justify-between items-start gap-2">
+                <div class="flex-1 space-y-1">
+                  ${editing
+                    ? `<input id="st-ab-ed-t-${i}" value="${it.title}" class="inline-edit-input font-bold"/><textarea id="st-ab-ed-c-${i}" rows="2" class="inline-edit-input">${it.content}</textarea>`
+                    : `<b class="text-eotc-maroon">${it.title}</b><p>${it.content}</p>`}
+                </div>
+                <div class="flex gap-1 shrink-0">
+                  <button onclick="toggleAboutEdit(${i})" title="${t('edit')}" class="p-1.5 bg-blue-50 text-blue-700 rounded"><i class="fa-solid fa-pen"></i></button>
+                  <button onclick="commitAboutSave(${i})" title="${t('save')}" class="p-1.5 bg-emerald-50 text-emerald-700 rounded"><i class="fa-solid fa-floppy-disk"></i></button>
+                  <button onclick="deleteAboutItem(${i})" title="${t('delete')}" class="p-1.5 bg-red-50 text-red-700 rounded"><i class="fa-solid fa-trash"></i></button>
+                </div>
+              </div>`;
+            }).join('')}
+          </div>`;
+      } else if (sub === 'security') {
+        box.innerHTML = `
+          <div class="max-w-md space-y-3 text-xs">
+            <label class="font-bold text-eotc-maroon">Settings Password (Default: 12345)</label>
+            <input id="st-sec-pass" value="${state.settings.password}" class="w-full px-3 py-2 rounded-lg border border-eotc-gold/50"/>
+            <button onclick="saveSettingsSecurity()" class="px-5 py-2 rounded-lg bg-eotc-maroon text-white font-bold">${t('save')}</button>
+          </div>`;
+      } else if (sub === 'google') {
+        box.innerHTML = `
+          <div class="space-y-4 text-xs">
+            <div>
+              <label class="font-bold text-eotc-maroon">Google Apps Script Web App URL</label>
+              <div class="flex gap-2 mt-1">
+                <input id="st-g-url" value="${state.settings.googleScriptUrl || ''}" class="flex-1 px-3 py-2 rounded-lg border border-eotc-gold/50"/>
+                <button onclick="saveGoogleUrl()" class="px-4 py-2 rounded-lg bg-eotc-maroon text-white font-bold">${t('save')}</button>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="pushToGoogleSheet()" class="px-4 py-2 rounded-lg bg-emerald-700 text-white font-bold">ወደ ጎግል ሺት ላክ</button>
+              <button onclick="pullFromGoogleSheet()" class="px-4 py-2 rounded-lg bg-blue-700 text-white font-bold">ከጎግል ሺት አውርድ</button>
+              <button onclick="downloadJSONBackup()" class="px-4 py-2 rounded-lg bg-amber-700 text-white font-bold">JSON Download</button>
+              <label class="px-4 py-2 rounded-lg bg-slate-700 text-white font-bold cursor-pointer">
+                JSON Upload <input type="file" accept=".json" class="hidden" onchange="uploadJSONBackup(event)" />
+              </label>
+            </div>
+          </div>`;
+      }
+    }
+
+    function saveSettingsLogin() {
+      state.login.logo = document.getElementById('st-l-logo').value.trim();
+      state.login.bgColor = document.getElementById('st-l-bg').value;
+      state.login.orgName = document.getElementById('st-l-name').value.trim();
+      state.login.username = document.getElementById('st-l-user').value.trim();
+      state.login.password = document.getElementById('st-l-pass').value.trim();
+      state.login.email = document.getElementById('st-l-email').value.trim();
+      saveState(false); applyBranding();
+    }
+    function saveSettingsWelcome() {
+      state.welcome.am = document.getElementById('st-w-am').value.trim();
+      state.welcome.gez = document.getElementById('st-w-gez').value.trim();
+      state.welcome.en = document.getElementById('st-w-en').value.trim();
+      saveState(false);
+    }
+    function saveSettingsHeader() {
+      state.header.logo = document.getElementById('st-h-logo').value.trim();
+      state.header.bgColor = document.getElementById('st-h-bg').value;
+      state.header.orgName = document.getElementById('st-h-name').value.trim();
+      state.header.drawerSide = document.getElementById('st-h-side').value;
+      saveState(false); applyBranding();
+    }
+    function saveSettingsFooter() {
+      state.footer.name = document.getElementById('st-f-name').value.trim();
+      state.footer.location = document.getElementById('st-f-loc').value.trim();
+      state.footer.email = document.getElementById('st-f-email').value.trim();
+      state.footer.phone = document.getElementById('st-f-phone').value.trim();
+      state.footer.mapLink = document.getElementById('st-f-map').value.trim();
+      saveState(false); applyBranding();
+    }
+    function addDashboardPost() {
+      const title = document.getElementById('st-d-title').value.trim();
+      const content = document.getElementById('st-d-content').value.trim();
+      if (!title || !content) return;
+      state.dashboardPosts.unshift({ id: 'p-' + Date.now(), title, content, dateEC: getEthiopianDate() });
+      saveState(false); renderSettingsSubtab('dashboard'); renderDashboard();
+    }
+    function deleteDashboardPost(i) { state.dashboardPosts.splice(i, 1); saveState(false); renderSettingsSubtab('dashboard'); renderDashboard(); }
+    function toggleDashboardEdit(i) { session.inlineEditing.dashboard[i] = !session.inlineEditing.dashboard[i]; renderSettingsSubtab('dashboard'); }
+    function commitDashboardSave(i) {
+      const p = state.dashboardPosts[i];
+      if (!p) return;
+      if (session.inlineEditing.dashboard[i]) {
+        p.title = document.getElementById(`st-d-ed-t-${i}`)?.value.trim() || p.title;
+        p.content = document.getElementById(`st-d-ed-c-${i}`)?.value.trim() || p.content;
+        session.inlineEditing.dashboard[i] = false;
+      }
+      saveState(false); renderSettingsSubtab('dashboard'); renderDashboard();
+    }
+    function addPaymentMethod() {
+      const name = document.getElementById('st-pm-name').value.trim();
+      const color = document.getElementById('st-pm-color').value;
+      if (!name) return;
+      state.settings.paymentMethods.push({ id: 'pm-' + Date.now(), name, color });
+      saveState(false); renderSettingsSubtab('contrib'); renderContributions();
+    }
+    function updatePMColor(i, color) { state.settings.paymentMethods[i].color = color; saveState(true); renderContributions(); }
+    function togglePMEdit(i) { session.inlineEditing.pm[i] = !session.inlineEditing.pm[i]; renderSettingsSubtab('contrib'); }
+    function commitPMSave(i) {
+      const pm = state.settings.paymentMethods[i];
+      if (!pm) return;
+      if (session.inlineEditing.pm[i]) {
+        pm.name = document.getElementById(`st-pm-ed-${i}`)?.value.trim() || pm.name;
+        session.inlineEditing.pm[i] = false;
+      }
+      saveState(false); renderSettingsSubtab('contrib'); renderContributions();
+    }
+    function deletePM(i) { state.settings.paymentMethods.splice(i, 1); saveState(false); renderSettingsSubtab('contrib'); }
+    function addBank() {
+      const name = document.getElementById('st-bank-name').value.trim();
+      if (!name) return;
+      state.settings.banks.push(name); saveState(false); renderSettingsSubtab('contrib');
+    }
+    function toggleBankEdit(i) { session.inlineEditing.banks[i] = !session.inlineEditing.banks[i]; renderSettingsSubtab('contrib'); }
+    function commitBankSave(i) {
+      if (session.inlineEditing.banks[i]) {
+        state.settings.banks[i] = document.getElementById(`st-bank-ed-${i}`)?.value.trim() || state.settings.banks[i];
+        session.inlineEditing.banks[i] = false;
+      }
+      saveState(false); renderSettingsSubtab('contrib');
+    }
+    function deleteBank(i) { state.settings.banks.splice(i, 1); saveState(false); renderSettingsSubtab('contrib'); }
+    function addDept() {
+      const name = document.getElementById('st-dept-name').value.trim();
+      if (!name) return;
+      state.settings.departments.push(name); saveState(false); renderSettingsSubtab('contrib');
+    }
+    function toggleDeptEdit(i) { session.inlineEditing.depts[i] = !session.inlineEditing.depts[i]; renderSettingsSubtab('contrib'); }
+    function commitDeptSave(i) {
+      if (session.inlineEditing.depts[i]) {
+        state.settings.departments[i] = document.getElementById(`st-dept-ed-${i}`)?.value.trim() || state.settings.departments[i];
+        session.inlineEditing.depts[i] = false;
+      }
+      saveState(false); renderSettingsSubtab('contrib');
+    }
+    function deleteDept(i) { state.settings.departments.splice(i, 1); saveState(false); renderSettingsSubtab('contrib'); }
+    function saveSettingsFinance() {
+      state.settings.financeCarried.bank = parseFloat(document.getElementById('st-fc-bank').value) || 0;
+      state.settings.financeCarried.workingCapital = parseFloat(document.getElementById('st-fc-wc').value) || 0;
+      saveState(false); renderFinance();
+    }
+    function addAboutItem() {
+      const title = document.getElementById('st-ab-title').value.trim();
+      const content = document.getElementById('st-ab-content').value.trim();
+      if (!title || !content) return;
+      state.aboutItems.push({ id: 'ab-' + Date.now(), title, content });
+      saveState(false); renderSettingsSubtab('about'); renderAbout();
+    }
+    function toggleAboutEdit(i) { session.inlineEditing.about[i] = !session.inlineEditing.about[i]; renderSettingsSubtab('about'); }
+    function commitAboutSave(i) {
+      const it = state.aboutItems[i];
+      if (!it) return;
+      if (session.inlineEditing.about[i]) {
+        it.title = document.getElementById(`st-ab-ed-t-${i}`)?.value.trim() || it.title;
+        it.content = document.getElementById(`st-ab-ed-c-${i}`)?.value.trim() || it.content;
+        session.inlineEditing.about[i] = false;
+      }
+      saveState(false); renderSettingsSubtab('about'); renderAbout();
+    }
+    function deleteAboutItem(i) { state.aboutItems.splice(i, 1); saveState(false); renderSettingsSubtab('about'); renderAbout(); }
+    function saveSettingsSecurity() {
+      state.settings.password = document.getElementById('st-sec-pass').value.trim() || '12345';
+      saveState(false);
+    }
+    function saveGoogleUrl() {
+      state.settings.googleScriptUrl = document.getElementById('st-g-url').value.trim();
+      saveState(false);
+    }
+    async function pushToGoogleSheet() {
+      if (!state.settings.googleScriptUrl) return showToast('Enter Google Script URL first', 'error');
+      try {
+        await fetch(state.settings.googleScriptUrl, { method: 'POST', mode: 'no-cors', body: JSON.stringify(state) });
+        showToast('Sent to Google Sheet', 'success');
+      } catch (e) { showToast('Sync error', 'error'); }
+    }
+    async function pullFromGoogleSheet() {
+      if (!state.settings.googleScriptUrl) return showToast('Enter Google Script URL first', 'error');
+      try {
+        const res = await fetch(state.settings.googleScriptUrl);
+        const data = await res.json();
+        if (data && data.members) {
+          state = { ...state, ...data };
+          saveState(false);
+          refreshSystem();
+        }
+      } catch (e) { showToast('Pull error', 'error'); }
+    }
+    function downloadJSONBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `eotc-backup-${Date.now()}.json`;
+      a.click();
+    }
+    function uploadJSONBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          state = { ...DEFAULT_STATE, ...parsed };
+          saveState(false);
+          refreshSystem();
+        } catch (err) { showToast('Invalid JSON', 'error'); }
+      };
+      reader.readAsText(file);
+    }
+
+    /* =====================================================================
+       13. FORGOT PASSWORD OTP FLOW
+       ===================================================================== */
+    function openForgotModal(ctx) {
+      session.otpContext = ctx;
+      document.getElementById('otp-target-email').textContent = state.login.email;
+      document.getElementById('otp-verify-box').classList.add('hidden');
+      openModal('otp-modal');
+    }
+    function sendDemoOTP() {
+      session.otpCode = String(Math.floor(100000 + Math.random() * 900000));
+      document.getElementById('otp-verify-box').classList.remove('hidden');
+      showToast(`OTP sent to ${state.login.email}: ${session.otpCode}`, 'info');
+    }
+    function verifyOTPAndReset() {
+      const code = document.getElementById('otp-input').value.trim();
+      const newPass = document.getElementById('otp-new-pass').value.trim();
+      if (code !== session.otpCode || !newPass) {
+        showToast('Invalid OTP or password', 'error');
+        return;
+      }
+      if (session.otpContext === 'settings') state.settings.password = newPass;
+      else state.login.password = newPass;
+      saveState(false);
+      closeModal('otp-modal');
+    }
+
+    /* =====================================================================
+       14. INIT & 15s AUTO-SAVE
+       ===================================================================== */
+    window.onload = function () {
+      state = loadState();
+      applyBranding();
+      applyTranslations();
+      applyEditLockState();
+      setPreviewMode('desktop');
+      updateLiveClock();
+      setInterval(updateLiveClock, 1000);
+      document.getElementById('rep-start-date')?.addEventListener('change', () => { syncReportDateRangeUI(); generateReport(); });
+      document.getElementById('rep-end-date')?.addEventListener('change', () => { syncReportDateRangeUI(); generateReport(); });
+      syncReportDateRangeUI();
+
+      setInterval(() => {
+        autosaveCounter -= 1;
+        const el = document.getElementById('autosave-countdown');
+        if (el) el.textContent = `${autosaveCounter}s`;
+        if (autosaveCounter <= 0) {
+          saveState(true);
+          autosaveCounter = 15;
+        }
+      }, 1000);
+    };
+  </script>
+</body>
